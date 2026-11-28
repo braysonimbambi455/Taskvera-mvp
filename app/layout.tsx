@@ -8,7 +8,7 @@ import { Toaster } from 'sonner'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  // 1. Base URL updated to the WWW primary domain
+  // 1. Base URL
   metadataBase: new URL('https://www.taskvera.co.ke'),
 
   // 2. Title Templates
@@ -39,13 +39,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_KE',
-    url: 'https://www.taskvera.co.ke', // Updated to WWW
+    url: 'https://www.taskvera.co.ke',
     siteName: 'TaskVera',
     title: 'TaskVera | Hire Skilled Freelancers in Kenya',
     description: 'Connect with top talent in Kenya. Hire freelancers for web development, design, and more.',
     images: [
       {
-        url: '/og-image.jpg', 
+        url: '/og-image.png', // CHANGED TO .png
         width: 1200,
         height: 630,
         alt: 'TaskVera - Hire Freelancers in Kenya',
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'TaskVera | Hire Skilled Freelancers in Kenya',
     description: 'Connect with top talent in Kenya.',
-    images: ['/og-image.jpg'],
+    images: ['/og-image.png'], // CHANGED TO .png
   },
 
   // 8. Robots
