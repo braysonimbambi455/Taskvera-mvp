@@ -1,12 +1,20 @@
 import type { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://taskvera.co.ke'
+  // Use the www version to match Vercel's primary domain
+  const baseUrl = 'https://www.taskvera.co.ke'
+  
   return {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/dashboard/', '/messages/', '/api/'], // Don't index private chats/dashboards
+      // Don't index private chats/dashboards
+      disallow: [
+        '/dashboard/',
+        '/messages/',
+        '/api/',
+        '/profile/edit'
+      ], 
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   }
