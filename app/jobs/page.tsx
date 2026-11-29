@@ -53,13 +53,13 @@ export default async function JobsPage({
           Browse the latest open jobs posted by companies across Kenya.
         </p>
         {categoryFilter && (
-          <Link href="/jobs" className="text-emerald-600 font-bold hover:underline mt-4 inline-block">
+          <Link href="/jobs" className="text-blue-600 font-bold hover:underline mt-4 inline-block">
             Clear filter and view all jobs
           </Link>
         )}
       </div>
 
-      {/* Search Bar (Optional UI) */}
+      {/* Search Bar */}
       <div className="max-w-2xl mx-auto mb-12">
         <form className="flex gap-2" method="GET" action="/jobs">
           <div className="relative flex-grow">
@@ -69,10 +69,10 @@ export default async function JobsPage({
               name="search"
               defaultValue={searchQuery}
               placeholder="Search job titles..." 
-              className="w-full border-2 border-gray-300 rounded-lg pl-12 pr-4 py-3 font-bold text-black focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full border-2 border-gray-300 rounded-lg pl-12 pr-4 py-3 font-bold text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-          <button type="submit" className="bg-emerald-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-emerald-700 transition shadow-md">
+          <button type="submit" className="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 transition shadow-md">
             Search
           </button>
         </form>
@@ -85,16 +85,16 @@ export default async function JobsPage({
             <Link
               key={job.id}
               href={`/jobs/${job.id}`}
-              className="bg-white border-2 border-gray-200 rounded-2xl p-6 md:p-8 hover:shadow-lg hover:border-emerald-300 transition-all block"
+              className="bg-white border-2 border-gray-200 rounded-2xl p-6 md:p-8 hover:shadow-lg hover:border-blue-300 transition-all block"
             >
               <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
                 
                 <div className="flex-grow">
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                  <div className="flex items-center gap-3 mb-2 flex-wrap">
+                    <span className="text-xs bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                       {job.category}
                     </span>
-                    <span className="text-sm text-gray-500 font-bold flex items-center gap-1">
+                    <span className="text-sm text-gray-600 font-bold flex items-center gap-1">
                       <MapPin className="w-3 h-3" /> {job.location || 'Remote'}
                     </span>
                   </div>
@@ -107,24 +107,36 @@ export default async function JobsPage({
                     {job.description}
                   </p>
 
-                  <div className="flex items-center gap-4 text-sm font-bold text-gray-600">
+                  <div className="flex flex-wrap items-center gap-4 text-sm font-bold text-gray-600">
                     <span className="flex items-center gap-1">
                       <Briefcase className="w-4 h-4" /> 
                       {job.profiles?.company_name || job.profiles?.full_name || 'Client'}
                     </span>
                     <span className="flex items-center gap-1">
                       <Calendar className="w-4 h-4" /> 
-                      Posted {timeAgo(job.created_at)}
+                      Posted on {new Date(job.created_at).toLocaleDateString('en-KE', { 
+                        day: 'numeric', month: 'short', year: 'numeric' 
+                      })}
                     </span>
                   </div>
                 </div>
 
-                <div className="md:text-right border-t-2 md:border-t-0 md:border-l-2 border-gray-100 pt-4 md:pt-0 md:pl-8 flex flex-col justify-center">
+                <div className="md:text-right border-t-2 md:border-t-0 md:border-l-2 border-gray-100 pt-4 md:pt-0 md:pl-8 flex flex-col justify-center md:min-w-[200px]">
                   <div className="text-xs text-gray-500 font-bold uppercase mb-1">Budget</div>
-                  <div className="text-xl font-extrabold text-emerald-700 whitespace-nowrap">
-                    KES {formatKES(job.budget_min)} - {formatKES(job.budget_max)}
+                  <div className="text-lg font-extrabold text-blue-700 whitespace-nowrap mb-3">
+                    {formatKES(job.budget_min)} – {formatKES(job.budget_max)}
                   </div>
-                  <div className="mt-4 inline-block bg-gray-900 text-white text-sm font-bold px-6 py-2 rounded-lg hover:bg-gray-800 transition">
+                  
+                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Deadline</div>
+                  <div className="text-sm font-bold text-black mb-4">
+                    {job.deadline 
+                      ? new Date(job.deadline).toLocaleDateString('en-KE', { 
+                          day: 'numeric', month: 'short', year: 'numeric' 
+                        }) 
+                      : 'Flexible'}
+                  </div>
+
+                  <div className="inline-block bg-gray-900 text-white text-sm font-bold px-6 py-2 rounded-lg hover:bg-gray-800 transition text-center w-full">
                     View Job
                   </div>
                 </div>

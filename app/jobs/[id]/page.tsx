@@ -24,13 +24,17 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-12">
-      <Link href="/jobs" className="text-emerald-600 font-bold text-sm hover:underline">← Back to jobs</Link>
-      <div className="bg-white border-2 border-gray-200 rounded-2xl p-8 mt-4">
+      <Link href="/jobs" className="text-blue-600 font-bold text-sm hover:underline">← Back to jobs</Link>
+      <div className="bg-white border-2 border-gray-200 rounded-2xl p-8 mt-4 shadow-sm">
         <div className="flex justify-between items-start flex-wrap gap-3">
-          <span className="text-xs bg-blue-100 text-emerald-800 font-bold px-3 py-1 rounded-full">
+          <span className="text-xs bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full">
             {job.category}
           </span>
-          <span className="text-xs text-gray-500 font-bold">Posted {timeAgo(job.created_at)}</span>
+          <span className="text-xs text-gray-500 font-bold">
+            Posted on {new Date(job.created_at).toLocaleDateString('en-KE', { 
+              day: 'numeric', month: 'short', year: 'numeric' 
+            })}
+          </span>
         </div>
 
         <h1 className="text-3xl font-extrabold text-black mt-4">{job.title}</h1>
@@ -38,13 +42,19 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
         <div className="grid md:grid-cols-3 gap-4 my-6">
           <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
             <div className="text-xs text-gray-500 font-bold uppercase">Budget</div>
-            <div className="font-extrabold text-emerald-700 mt-1">
+            <div className="font-extrabold text-blue-700 mt-1">
               {formatKES(job.budget_min)} – {formatKES(job.budget_max)}
             </div>
           </div>
           <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
             <div className="text-xs text-gray-500 font-bold uppercase">Deadline</div>
-            <div className="font-bold text-black mt-1">{job.deadline ?? 'Flexible'}</div>
+            <div className="font-bold text-black mt-1">
+              {job.deadline 
+                ? new Date(job.deadline).toLocaleDateString('en-KE', { 
+                    day: 'numeric', month: 'short', year: 'numeric' 
+                  }) 
+                : 'Flexible'}
+            </div>
           </div>
           <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
             <div className="text-xs text-gray-500 font-bold uppercase">Location</div>
@@ -53,12 +63,12 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
         </div>
 
         <h2 className="font-extrabold text-lg text-black mt-6 mb-2">Description</h2>
-        <p className="text-gray-800 font-medium whitespace-pre-line">{job.description}</p>
+        <p className="text-gray-800 font-medium whitespace-pre-line leading-relaxed">{job.description}</p>
 
         <div className="border-t-2 border-gray-100 mt-8 pt-6 flex justify-between items-center flex-wrap gap-4">
           <div>
             <div className="text-xs text-gray-500 font-bold uppercase">Posted by</div>
-            <div className="font-extrabold text-black">
+            <div className="font-extrabold text-black text-lg">
               {job.profiles?.company_name ?? job.profiles?.full_name}
             </div>
           </div>
@@ -71,7 +81,7 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
                 <ProposalForm jobId={job.id} jobTitle={job.title} />
               )
             ) : (
-              <Link href="/login" className="bg-emerald-600 text-white px-6 py-3 rounded-lg font-bold">
+              <Link href="/login" className="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 transition">
                 Log in to apply
               </Link>
             )}

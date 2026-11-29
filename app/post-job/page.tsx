@@ -10,7 +10,6 @@ export default function PostJob() {
   const supabase = createClient()
   const [loading, setLoading] = useState(false)
   
-  // Default to the first category
   const [form, setForm] = useState({ 
     title: '', 
     description: '', 
@@ -21,18 +20,25 @@ export default function PostJob() {
     location: 'Remote' 
   })
 
-  // Changed focus ring to emerald
-  const inputClass = 'w-full border-2 border-gray-400 rounded-lg p-3 text-black font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500'
+  const inputClass = 'w-full border-2 border-gray-400 rounded-lg p-3 text-black font-bold focus:outline-none focus:ring-2 focus:ring-blue-500'
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => { if (!data.user) router.push('/login') })
-  }, [])
+  }, [supabase, router])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+    
+    if (Number(form.budget_max) < Number(form.budget_min)) {
+      return toast.error('Max budget cannot be less than min budget')
+    }
+
     setLoading(true)
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return router.push('/login')
+    if (!user) {
+      setLoading(false)
+      return router.push('/login')
+    }
 
     const { error } = await supabase.from('jobs').insert({
       client_id: user.id, 
@@ -49,8 +55,7 @@ export default function PostJob() {
     if (error) return toast.error(error.message)
     
     toast.success('Job posted successfully!')
-    // Force a hard reload to ensure dashboard updates
-    window.location.href = '/dashboard'
+    window.location.href = '/dashboard/client'
   }
 
   return (
@@ -118,21 +123,26 @@ export default function PostJob() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1">Min Budget (KES)</label>
-            <input required type="number" placeholder="e.g. 5000" value={form.budget_min} onChange={(e) => setForm({ ...form, budget_min: e.target.value })} className={inputClass} />
+            <input required type="number" min="0" placeholder="e.g. 5000" value={form.budget_min} onChange={(e) => setForm({ ...form, budget_min: e.target.value })} className={inputClass} />
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1">Max Budget (KES)</label>
-            <input required type="number" placeholder="e.g. 15000" value={form.budget_max} onChange={(e) => setForm({ ...form, budget_max: e.target.value })} className={inputClass} />
+            <input required type="number" min="0" placeholder="e.g. 15000" value={form.budget_max} onChange={(e) => setForm({ ...form, budget_max: e.target.value })} className={inputClass} />
           </div>
         </div>
 
-        <div>
-          <label className="block text-sm font-bold text-gray-700 mb-1">Deadline (Optional)</label>
-          <input type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className={inputClass} />
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1">Deadline (Optional)</label>
+            <input type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className={inputClass} />
+          </div>
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1">Location</label>
+            <input placeholder="e.g. Remote or Nairobi" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={inputClass} />
+          </div>
         </div>
 
-        {/* Changed button to Emerald */}
-        <button disabled={loading} className="w-full bg-emerald-600 text-white py-3 rounded-lg font-bold hover:bg-emerald-700 disabled:opacity-50 transition shadow-md mt-4">
+        <button disabled={loading} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:opacity-50 transition shadow-md mt-4">
           {loading ? 'Posting Job...' : 'Post Job'}
         </button>
       </form>
