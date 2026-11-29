@@ -19,7 +19,7 @@ export default async function JobsPage({
   let query = supabase
     .from('jobs')
     .select('*, profiles!jobs_client_id_fkey(full_name, company_name, avatar_url)')
-    .eq('status', 'open') // Only show jobs that are still open
+    .in('status', ['open', 'expired']) // Fetch both open and expired jobs
     .order('created_at', { ascending: false })
 
   // 2. Apply filters if they exist
@@ -41,6 +41,13 @@ export default async function JobsPage({
       </div>
     )
   }
+
+  // 3. Sort: OPEN jobs first, EXPIRED jobs at the bottom
+  const sortedJobs = jobs?.sort((a, b) => {
+    if (a.status === 'expired' && b.status !== 'expired') return 1;  // a is expired, move down
+    if (a.status !== 'expired' && b.status === 'expired') return -1; // b is expired, move down
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  })
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12">
@@ -79,13 +86,17 @@ export default async function JobsPage({
       </div>
 
       {/* Job Grid */}
-      {jobs && jobs.length > 0 ? (
+      {sortedJobs && sortedJobs.length > 0 ? (
         <div className="grid gap-6">
-          {jobs.map((job) => (
+          {sortedJobs.map((job) => (
             <Link
               key={job.id}
               href={`/jobs/${job.id}`}
-              className="bg-white border-2 border-gray-200 rounded-2xl p-6 md:p-8 hover:shadow-lg hover:border-blue-300 transition-all block"
+              className={`bg-white border-2 rounded-2xl p-6 md:p-8 transition-all block ${
+                job.status === 'expired' 
+                  ? 'border-gray-200 opacity-75 grayscale-[0.5]' 
+                  : 'border-gray-200 hover:shadow-lg hover:border-blue-300'
+              }`}
             >
               <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
                 
@@ -94,6 +105,11 @@ export default async function JobsPage({
                     <span className="text-xs bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                       {job.category}
                     </span>
+                    {job.status === 'expired' && (
+                      <span className="text-xs bg-red-100 text-red-800 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                        Expired
+                      </span>
+                    )}
                     <span className="text-sm text-gray-600 font-bold flex items-center gap-1">
                       <MapPin className="w-3 h-3" /> {job.location || 'Remote'}
                     </span>
@@ -136,8 +152,12 @@ export default async function JobsPage({
                       : 'Flexible'}
                   </div>
 
-                  <div className="inline-block bg-gray-900 text-white text-sm font-bold px-6 py-2 rounded-lg hover:bg-gray-800 transition text-center w-full">
-                    View Job
+                  <div className={`inline-block text-sm font-bold px-6 py-2 rounded-lg transition text-center w-full ${
+                    job.status === 'expired' 
+                      ? 'bg-gray-300 text-gray-600 cursor-not-allowed' 
+                      : 'bg-gray-900 text-white hover:bg-gray-800'
+                  }`}>
+                    {job.status === 'expired' ? 'Expired' : 'View Job'}
                   </div>
                 </div>
 
