@@ -44,18 +44,30 @@ function LoginForm() {
       return
     }
 
-    // 🔥 ROLE-BASED REDIRECT
+    // 🔥 ROLE AND STATUS CHECK
     if (authData.user) {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('role')
+        .select('role, is_active')
         .eq('id', authData.user.id)
         .single()
+
+      // Block deactivated users
+      if (profile && profile.is_active === false) {
+        await supabase.auth.signOut()
+        setLoading(false)
+        const msg = '🚫 Your account has been deactivated. Please contact support.'
+        setError(msg)
+        toast.error(msg)
+        return
+      }
 
       toast.success('Welcome back!')
 
       // Force a hard reload so middleware catches the session cookie
-      if (profile?.role === 'client') {
+      if (profile?.role === 'admin') {
+        window.location.href = '/admin'
+      } else if (profile?.role === 'client') {
         window.location.href = '/dashboard/client'
       } else {
         window.location.href = '/dashboard/freelancer'
@@ -82,7 +94,7 @@ function LoginForm() {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full border-2 border-gray-400 rounded-lg p-3 text-black font-bold placeholder:text-gray-800 placeholder:font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            className="w-full border-2 border-gray-400 rounded-lg p-3 text-black font-bold placeholder:text-gray-800 placeholder:font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           />
 
           <PasswordInput
@@ -95,7 +107,7 @@ function LoginForm() {
           <div className="flex justify-end">
             <Link
               href="/forgot-password"
-              className="text-sm font-bold text-emerald-700 hover:underline"
+              className="text-sm font-bold text-blue-700 hover:underline"
             >
               Forgot password?
             </Link>
@@ -110,7 +122,7 @@ function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-emerald-600 text-white py-3 rounded-lg font-bold hover:bg-emerald-700 disabled:opacity-50 shadow-md transition-colors"
+            className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:opacity-50 shadow-md transition-colors"
           >
             {loading ? 'Logging in...' : 'Log In'}
           </button>
@@ -118,7 +130,7 @@ function LoginForm() {
 
         <p className="text-center text-gray-900 text-sm mt-6 font-bold">
           No account?{' '}
-          <Link href="/register" className="text-emerald-700 font-extrabold hover:underline">
+          <Link href="/register" className="text-blue-700 font-extrabold hover:underline">
             Sign up
           </Link>
         </p>

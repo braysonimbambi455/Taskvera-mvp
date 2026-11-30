@@ -67,11 +67,14 @@ export default function Navbar() {
         : 'text-gray-100 hover:text-amber-300'
     }`
 
-  // THE FIX: If profile is still loading, send them to the generic /dashboard 
-  // router (which we built earlier to check the role and redirect).
+  // Logic to handle the dashboard route
   const dashboardLink = loadingProfile 
     ? '/dashboard' 
-    : (profile?.role === 'client' ? '/dashboard/client' : '/dashboard/freelancer')
+    : profile?.role === 'admin' 
+      ? '/admin' 
+      : profile?.role === 'client' 
+        ? '/dashboard/client' 
+        : '/dashboard/freelancer'
 
   return (
     <nav className="bg-gray-900 border-b-2 border-amber-500 sticky top-0 z-50 shadow-lg">
@@ -102,6 +105,14 @@ export default function Navbar() {
                 <Link href={dashboardLink} className={linkClass(dashboardLink)}>
                   Dashboard
                 </Link>
+
+                {/* ADMIN LINK */}
+                {profile?.role === 'admin' && (
+                  <Link href="/admin" className={linkClass('/admin')}>
+                    Admin Panel
+                  </Link>
+                )}
+
                 <Link href="/messages" className={linkClass('/messages')}>Messages</Link>
 
                 <Link
@@ -169,6 +180,12 @@ export default function Navbar() {
             {user ? (
               <>
                 <Link href={dashboardLink} className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Dashboard</Link>
+                
+                {/* MOBILE ADMIN LINK */}
+                {profile?.role === 'admin' && (
+                  <Link href="/admin" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Admin Panel</Link>
+                )}
+
                 <Link href="/messages" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Messages</Link>
                 <Link href="/notifications" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800 flex justify-between">
                   <span>Notifications</span>

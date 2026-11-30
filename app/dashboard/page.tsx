@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 
-// Force this page to always check the live session
 export const dynamic = 'force-dynamic'
 
 export default async function DashboardRouter() {
@@ -18,11 +17,17 @@ export default async function DashboardRouter() {
     .eq('id', user.id)
     .single()
 
+  if (!profile) redirect('/login')
+
   // 3. Route based on role
-  if (profile?.role === 'client' || profile?.role === 'company') {
+  if (profile.role === 'admin') {
+    redirect('/admin')
+  } else if (profile.role === 'client' || profile.role === 'company') {
     redirect('/dashboard/client')
-  } else {
-    // Anything else (freelancer, student, admin, null) goes to the freelancer dashboard
+  } else if (profile.role === 'freelancer') {
     redirect('/dashboard/freelancer')
+  } else {
+    // Fallback for unknown roles
+    redirect('/')
   }
 }
