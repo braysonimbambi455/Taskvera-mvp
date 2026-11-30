@@ -12,7 +12,6 @@ export default function Register() {
   const router = useRouter()
   const supabase = createClient()
   
-  // Original state was 'freelancer'
   const [role, setRole] = useState<'freelancer' | 'client'>('freelancer')
   const [form, setForm] = useState({
     full_name: '',
@@ -21,16 +20,21 @@ export default function Register() {
     university: '',
     company_name: '',
     portfolio_url: '',
-    phone: '', // NEW: Phone Number
+    phone: '',
   })
-  const [skills, setSkills] = useState<string[]>([]) // NEW: Skills
+  const [skills, setSkills] = useState<string[]>([])
+  const [agreed, setAgreed] = useState(false) // NEW: Terms Agreement State
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
 
-    // Validation for freelancers
+    if (!agreed) {
+      setError('⚠️ You must agree to the Terms of Service and Privacy Policy to create an account.')
+      return
+    }
+
     if (role === 'freelancer' && skills.length === 0) {
       setError('⚠️ Please select at least one skill from the list.')
       return
@@ -72,7 +76,7 @@ export default function Register() {
       return
     }
 
-    // 2. Save extra freelancer details (Skills, Portfolio, Phone)
+    // Save extra freelancer details
     if (authData.user && role === 'freelancer') {
       const { error: profileError } = await supabase
         .from('profiles')
@@ -90,13 +94,13 @@ export default function Register() {
     }
 
     setLoading(false)
-    toast.success('Account created!')
-    router.push('/dashboard')
-    router.refresh()
+    toast.success('Account created successfully!')
+    // Force a hard redirect so the server catches the new session
+    window.location.href = '/dashboard'
   }
 
   const inputClass =
-    'w-full border-2 border-gray-400 rounded-lg p-3 text-black font-bold placeholder:text-gray-800 placeholder:font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500'
+    'w-full border-2 border-gray-400 rounded-lg p-3 text-black font-bold placeholder:text-gray-800 placeholder:font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500'
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6 py-12">
@@ -117,7 +121,7 @@ export default function Register() {
               onClick={() => setRole(r)}
               className={`py-2 rounded-md font-bold transition ${
                 role === r
-                  ? 'bg-white shadow text-blue-700'
+                  ? 'bg-white shadow text-emerald-700'
                   : 'text-gray-800 hover:text-black'
               }`}
             >
@@ -205,10 +209,25 @@ export default function Register() {
             </div>
           )}
 
+          {/* NEW: Terms and Privacy Checkbox */}
+          <div className="flex items-start gap-2 pt-2">
+            <input 
+              type="checkbox" 
+              required 
+              id="terms" 
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-1 w-4 h-4 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500 cursor-pointer" 
+            />
+            <label htmlFor="terms" className="text-sm font-medium text-gray-600 cursor-pointer">
+              I agree to the <Link href="/terms" target="_blank" className="text-emerald-600 font-bold hover:underline">Terms of Service</Link> and <Link href="/privacy" target="_blank" className="text-emerald-600 font-bold hover:underline">Privacy Policy</Link>.
+            </label>
+          </div>
+
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:opacity-50 transition-colors shadow-md"
+            className="w-full bg-emerald-600 text-white py-3 rounded-lg font-bold hover:bg-emerald-700 disabled:opacity-50 transition-colors shadow-md mt-2"
           >
             {loading ? 'Creating account...' : 'Create Account'}
           </button>
@@ -218,7 +237,7 @@ export default function Register() {
           Already have an account?{' '}
           <Link
             href="/login"
-            className="text-blue-700 font-extrabold hover:underline"
+            className="text-emerald-700 font-extrabold hover:underline"
           >
             Log in
           </Link>
