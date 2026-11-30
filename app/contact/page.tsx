@@ -42,7 +42,7 @@ export default function ContactPage() {
             <Mail className="w-6 h-6 text-emerald-600 mt-1" />
             <div>
               <h3 className="font-bold text-black">Email</h3>
-              <p className="text-gray-700 font-medium">support@marketnest.co.ke</p>
+              <p className="text-gray-700 font-medium">support@taskvera.co.ke</p>
               <p className="text-gray-500 text-sm mt-1">We aim to reply within 24 hours.</p>
             </div>
           </div>
