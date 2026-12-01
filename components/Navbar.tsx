@@ -32,7 +32,7 @@ export default function Navbar() {
           .from('notifications')
           .select('*', { count: 'exact', head: true })
           .eq('user_id', data.user.id)
-          .eq('read', false)
+          .eq('is_read', false) // Note: Fixed to 'is_read' if that is your column name
         setUnread(count ?? 0)
       }
       setLoadingProfile(false)
@@ -92,6 +92,9 @@ export default function Navbar() {
             <Link href="/" className={linkClass('/')}>Home</Link>
             <Link href="/jobs" className={linkClass('/jobs')}>Find Work</Link>
             <Link href="/freelancers" className={linkClass('/freelancers')}>Freelancers</Link>
+            
+            {/* ADDED COMMUNITY LINK */}
+            <Link href="/community" className={linkClass('/community')}>Community</Link>
 
             {profile?.role === 'client' && (
               <>
@@ -169,6 +172,9 @@ export default function Navbar() {
             <Link href="/" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Home</Link>
             <Link href="/jobs" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Find Work</Link>
             <Link href="/freelancers" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Freelancers</Link>
+            
+            {/* ADDED MOBILE COMMUNITY LINK */}
+            <Link href="/community" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Community</Link>
 
             {profile?.role === 'client' && (
               <>
