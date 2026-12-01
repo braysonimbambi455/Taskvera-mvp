@@ -27,9 +27,10 @@ export default function Footer() {
           <ul className="space-y-2 text-sm font-medium">
             <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
             <li><Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
+            {/* ADDED COMMUNITY LINK HERE */}
+            <li><Link href="/community" className="hover:text-white transition-colors">Community</Link></li>
             <li><Link href="/faq" className="hover:text-white transition-colors">FAQ</Link></li>
             <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-            {/* ADDED TERMS OF SERVICE LINK */}
             <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
           </ul>
         </div>

@@ -82,22 +82,6 @@ export default async function Home() {
               Find Work
             </Link>
           </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-6 max-w-2xl mx-auto mt-16">
-            {[
-              { n: '100+', label: 'Freelancers' },
-              { n: '120+', label: 'Companies' },
-              { n: 'KES 10,000', label: 'Paid Out' },
-            ].map((s) => (
-              <div key={s.label}>
-                <div className="text-2xl md:text-3xl font-extrabold text-white">
-                  {s.n}
-                </div>
-                <div className="text-white font-bold text-sm">{s.label}</div>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
