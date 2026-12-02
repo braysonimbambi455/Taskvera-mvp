@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import Chat from '@/components/chat/Chat'
 import ClientContractActions from '@/components/contracts/ClientContractActions'
+import ClientMarkPaidButton from '@/components/contracts/ClientMarkPaidButton'
 import { formatKES, timeAgo } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -99,11 +100,19 @@ export default async function ContractPage({
         </div>
       </div>
 
-      {/* Client Controls (Only visible to the Client) */}
+      {/* Client Controls: Mark as Delivered / Cancel (Only shows if Active) */}
       {isClient && (
         <ClientContractActions 
           contractId={contract.id} 
           currentStatus={contract.status} 
+        />
+      )}
+
+      {/* Client Controls: Mark as Paid (Only shows if Delivered) */}
+      {isClient && contract.status === 'delivered' && (
+        <ClientMarkPaidButton 
+          contractId={contract.id} 
+          amount={contract.amount} 
         />
       )}
 
