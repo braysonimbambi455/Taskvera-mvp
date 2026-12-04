@@ -32,7 +32,7 @@ export default function Navbar() {
           .from('notifications')
           .select('*', { count: 'exact', head: true })
           .eq('user_id', data.user.id)
-          .eq('is_read', false) // Note: Fixed to 'is_read' if that is your column name
+          .eq('read', false)
         setUnread(count ?? 0)
       }
       setLoadingProfile(false)
@@ -61,13 +61,13 @@ export default function Navbar() {
   }
 
   const linkClass = (href: string) =>
-    `text-[15px] font-semibold tracking-wide transition-colors duration-150 outline-none focus:outline-none ${
+    `text-[15px] font-semibold tracking-wide transition-colors duration-150 outline-none focus:outline-none whitespace-nowrap ${
       isActive(href)
         ? 'text-amber-400'
         : 'text-gray-100 hover:text-amber-300'
     }`
 
-  // Logic to handle the dashboard route
+  // Logic to handle the dashboard route based on role
   const dashboardLink = loadingProfile 
     ? '/dashboard' 
     : profile?.role === 'admin' 
@@ -82,26 +82,17 @@ export default function Navbar() {
         <div className="flex justify-between items-center h-16">
           <Link
             href="/"
-            className="text-2xl font-extrabold text-white tracking-tight hover:text-amber-300 transition-colors outline-none focus:outline-none"
+            className="text-2xl font-extrabold text-white tracking-tight hover:text-amber-300 transition-colors outline-none focus:outline-none shrink-0"
           >
             Task<span className="text-amber-400">Vera</span>
           </Link>
 
           {/* Desktop menu */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden md:flex items-center gap-4 lg:gap-6">
             <Link href="/" className={linkClass('/')}>Home</Link>
             <Link href="/jobs" className={linkClass('/jobs')}>Find Work</Link>
             <Link href="/freelancers" className={linkClass('/freelancers')}>Freelancers</Link>
-            
-            {/* ADDED COMMUNITY LINK */}
             <Link href="/community" className={linkClass('/community')}>Community</Link>
-
-            {profile?.role === 'client' && (
-              <>
-                <Link href="/post-job" className={linkClass('/post-job')}>Post a Job</Link>
-                <Link href="/proposals" className={linkClass('/proposals')}>Proposals</Link>
-              </>
-            )}
 
             {user ? (
               <>
@@ -109,14 +100,26 @@ export default function Navbar() {
                   Dashboard
                 </Link>
 
-                {/* ADMIN LINK */}
                 {profile?.role === 'admin' && (
                   <Link href="/admin" className={linkClass('/admin')}>
-                    Admin Panel
+                    Admin
                   </Link>
                 )}
 
-                <Link href="/messages" className={linkClass('/messages')}>Messages</Link>
+                {profile?.role === 'client' && (
+                  <>
+                    <Link href="/post-job" className={linkClass('/post-job')}>
+                      Post Job
+                    </Link>
+                    <Link href="/proposals" className={linkClass('/proposals')}>
+                      Proposals
+                    </Link>
+                  </>
+                )}
+
+                <Link href="/contracts" className={linkClass('/contracts')}>
+                  Contracts
+                </Link>
 
                 <Link
                   href="/notifications"
@@ -134,14 +137,14 @@ export default function Navbar() {
 
                 <Link
                   href={`/profile/${user.id}`}
-                  className={`text-[15px] font-semibold transition-colors outline-none focus:outline-none ${
+                  className={`text-[15px] font-semibold transition-colors outline-none focus:outline-none whitespace-nowrap ${
                     pathname?.startsWith('/profile') ? 'text-amber-400' : 'text-gray-100 hover:text-amber-300'
                   }`}
                 >
                   {profile?.full_name?.split(' ')[0] ?? 'Profile'}
                 </Link>
 
-                <button onClick={logout} className="text-[15px] font-semibold text-red-400 hover:text-red-300 transition-colors outline-none focus:outline-none">
+                <button onClick={logout} className="text-[15px] font-semibold text-red-400 hover:text-red-300 transition-colors outline-none focus:outline-none whitespace-nowrap">
                   Logout
                 </button>
               </>
@@ -172,26 +175,24 @@ export default function Navbar() {
             <Link href="/" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Home</Link>
             <Link href="/jobs" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Find Work</Link>
             <Link href="/freelancers" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Freelancers</Link>
-            
-            {/* ADDED MOBILE COMMUNITY LINK */}
             <Link href="/community" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Community</Link>
-
-            {profile?.role === 'client' && (
-              <>
-                <Link href="/post-job" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Post a Job</Link>
-                <Link href="/proposals" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Proposals</Link>
-              </>
-            )}
 
             {user ? (
               <>
                 <Link href={dashboardLink} className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Dashboard</Link>
                 
-                {/* MOBILE ADMIN LINK */}
                 {profile?.role === 'admin' && (
                   <Link href="/admin" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Admin Panel</Link>
                 )}
 
+                {profile?.role === 'client' && (
+                  <>
+                    <Link href="/post-job" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Post a Job</Link>
+                    <Link href="/proposals" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Proposals</Link>
+                  </>
+                )}
+
+                <Link href="/contracts" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Contracts</Link>
                 <Link href="/messages" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Messages</Link>
                 <Link href="/notifications" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800 flex justify-between">
                   <span>Notifications</span>

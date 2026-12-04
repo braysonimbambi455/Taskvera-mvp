@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Chat from '@/components/chat/Chat'
 import ClientContractActions from '@/components/contracts/ClientContractActions'
 import ClientMarkPaidButton from '@/components/contracts/ClientMarkPaidButton'
+import ReviewForm from '@/components/contracts/ReviewForm'
 import { formatKES, timeAgo } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -18,6 +19,7 @@ export default async function ContractPage({
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
+  // 1. Fetch Contract Details
   const { data: contract } = await supabase
     .from('contracts')
     .select(
@@ -38,9 +40,16 @@ export default async function ContractPage({
   
   if (!isClient && !isFreelancer) redirect('/dashboard')
 
+  // 2. Check if the client has already left a review
+  const { data: existingReview } = await supabase
+    .from('reviews')
+    .select('id')
+    .eq('contract_id', id)
+    .eq('reviewer_id', user.id)
+    .maybeSingle()
+
   const other = isClient ? (contract as any).freelancer : (contract as any).client
   
-  // Show Company Name if Freelancer is viewing, else show Freelancer name
   const otherName = isClient 
     ? (other?.full_name ?? 'Freelancer') 
     : (other?.company_name || other?.full_name || 'Company')
@@ -49,8 +58,9 @@ export default async function ContractPage({
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-12">
-      <Link href="/messages" className="text-emerald-600 font-bold text-sm hover:underline">
-        ← Back to messages
+      {/* UPDATED BACK LINK */}
+      <Link href="/contracts" className="text-emerald-600 font-bold text-sm hover:underline">
+        ← Back to Contracts
       </Link>
 
       {/* Contract Summary Card */}
@@ -71,7 +81,7 @@ export default async function ContractPage({
             <span
               className={`inline-block mt-2 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider ${
                 contract.status === 'active'
-                  ? 'bg-blue-100 text-emerald-800'
+                  ? 'bg-emerald-100 text-emerald-800'
                   : contract.status === 'delivered'
                   ? 'bg-yellow-100 text-yellow-800'
                   : contract.status === 'paid'
@@ -114,6 +124,22 @@ export default async function ContractPage({
           contractId={contract.id} 
           amount={contract.amount} 
         />
+      )}
+
+      {/* Client Controls: Leave a Review (Only shows if Paid and not reviewed yet) */}
+      {isClient && contract.status === 'paid' && !existingReview && (
+        <ReviewForm 
+          contractId={contract.id} 
+          revieweeId={contract.freelancer_id} 
+          revieweeName={(contract as any).freelancer?.full_name || 'the freelancer'} 
+        />
+      )}
+
+      {/* Show a message if they already reviewed */}
+      {isClient && existingReview && (
+        <div className="bg-gray-50 border-2 border-gray-200 rounded-2xl p-6 mt-6 text-center">
+          <p className="text-gray-600 font-bold">You have already submitted a review for this job.</p>
+        </div>
       )}
 
       {/* Chat Window */}
