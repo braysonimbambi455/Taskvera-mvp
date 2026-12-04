@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { createPost } from '@/app/community/actions'
-import { Send, ShieldCheck } from 'lucide-react'
+import { createPost, deletePost } from '@/app/community/actions'
+import { Send, ShieldCheck, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { format } from 'date-fns'
 
@@ -33,7 +33,6 @@ export default function CommunityChat({
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'posts' },
         async (payload) => {
-          // Fetch the profile of the person who just posted
           const { data: profile } = await supabase
             .from('profiles')
             .select('full_name, role, avatar_url')
@@ -57,16 +56,30 @@ export default function CommunityChat({
     if (!content.trim()) return
 
     const msgContent = content
-    setContent('') // Clear input immediately
+    setContent('') 
     setLoading(true)
 
     const res = await createPost(msgContent)
     
     if (res.error) {
       toast.error(res.error)
-      setContent(msgContent) // Put text back if it failed
+      setContent(msgContent) 
     }
     setLoading(false)
+  }
+
+  // 4. Delete Message
+  async function handleDelete(postId: string) {
+    if (!confirm('Are you sure you want to delete this message?')) return
+    
+    const res = await deletePost(postId)
+    if (res.error) {
+      toast.error(res.error)
+    } else {
+      // Remove it from the screen instantly
+      setPosts((prev) => prev.filter((p) => p.id !== postId))
+      toast.success('Message deleted')
+    }
   }
 
   return (
@@ -93,7 +106,7 @@ export default function CommunityChat({
           const isAdmin = post.profiles?.role === 'admin'
 
           return (
-            <div key={post.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
+            <div key={post.id} className={`flex flex-col group ${isMe ? 'items-end' : 'items-start'}`}>
               
               {/* Name & Badge */}
               {!isMe && (
@@ -109,24 +122,39 @@ export default function CommunityChat({
                 </div>
               )}
 
-              {/* Chat Bubble */}
-              <div 
-                className={`max-w-[75%] rounded-2xl px-4 py-2 ${
-                  isMe 
-                    ? 'bg-emerald-600 text-white rounded-br-sm' 
-                    : isAdmin 
-                      ? 'bg-amber-100 text-black border border-amber-300 rounded-bl-sm'
-                      : 'bg-white text-black border border-gray-200 rounded-bl-sm shadow-sm'
-                }`}
-              >
-                <div className="text-sm font-medium whitespace-pre-wrap">{post.content}</div>
-                <div className={`text-[10px] mt-1 text-right ${
-                  isMe ? 'text-emerald-100' : 'text-gray-400'
-                }`}>
-                  {format(new Date(post.created_at), 'h:mm a')}
+              {/* Chat Bubble & Delete Button Container */}
+              <div className={`flex items-center gap-2 ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
+                
+                {/* Chat Bubble */}
+                <div 
+                  className={`max-w-[75%] rounded-2xl px-4 py-2 ${
+                    isMe 
+                      ? 'bg-emerald-600 text-white rounded-br-sm' 
+                      : isAdmin 
+                        ? 'bg-amber-100 text-black border border-amber-300 rounded-bl-sm'
+                        : 'bg-white text-black border border-gray-200 rounded-bl-sm shadow-sm'
+                  }`}
+                >
+                  <div className="text-sm font-medium whitespace-pre-wrap">{post.content}</div>
+                  <div className={`text-[10px] mt-1 text-right ${
+                    isMe ? 'text-emerald-100' : 'text-gray-400'
+                  }`}>
+                    {format(new Date(post.created_at), 'h:mm a')}
+                  </div>
                 </div>
-              </div>
 
+                {/* DELETE BUTTON (Only shows for your own messages when you hover) */}
+                {isMe && (
+                  <button
+                    onClick={() => handleDelete(post.id)}
+                    className="opacity-0 group-hover:opacity-100 transition-opacity p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full"
+                    title="Delete message"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+
+              </div>
             </div>
           )
         })}

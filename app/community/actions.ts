@@ -20,3 +20,25 @@ export async function createPost(content: string) {
   revalidatePath('/community')
   return { success: true }
 }
+
+export async function deletePost(postId: string) {
+  const supabase = await createClient()
+  
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'You must be logged in.' }
+
+  // Delete the post. 
+  // The RLS policy in the database guarantees they can only delete their own post.
+  const { error } = await supabase
+    .from('posts')
+    .delete()
+    .eq('id', postId)
+    .eq('author_id', user.id) // Double-check in code for safety
+
+  if (error) return { error: error.message }
+
+  // Revalidate the page just in case realtime misses it
+  revalidatePath('/community')
+  
+  return { success: true }
+}
