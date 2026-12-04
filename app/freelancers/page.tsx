@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation' // <-- Added this import
 import Link from 'next/link'
 import Image from 'next/image'
 import { Star, MapPin, Search } from 'lucide-react'
@@ -13,20 +14,23 @@ export default async function FreelancersPage({
   const supabase = await createClient()
   const categoryFilter = searchParams.category
 
+  // 🔥 AUTHENTICATION CHECK
+  const { data: { user } } = await supabase.auth.getUser()
+  
+  if (!user) {
+    redirect('/register') // Kick them to sign up if not logged in
+  }
+
   // 1. Base Query
   let query = supabase
     .from('profiles')
     .select('*')
-    .eq('role', 'freelancer') // or 'freelancer' depending on your DB
+    .eq('role', 'freelancer')
     .eq('is_active', true)
 
   // 2. Apply Category Filter if one is clicked from the homepage
   if (categoryFilter) {
-    // If your DB stores skills as an array column:
     query = query.contains('skills', [categoryFilter])
-    
-    // Note: If your DB just has a 'category' text column instead of a 'skills' array, 
-    // change the line above to: query = query.eq('category', categoryFilter)
   }
 
   const { data: freelancers, error } = await query.order('created_at', { ascending: false })
@@ -69,7 +73,8 @@ export default async function FreelancersPage({
             >
               {/* Profile Header */}
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-16 h-16 rounded-full overflow-hidden bg-blue-100 flex items-center justify-center flex-shrink-0 border-2 border-blue-200">
+                {/* Changed from blue-100 to emerald-100 */}
+                <div className="w-16 h-16 rounded-full overflow-hidden bg-emerald-100 flex items-center justify-center flex-shrink-0 border-2 border-emerald-200">
                   {freelancer.avatar_url ? (
                     <Image
                       src={freelancer.avatar_url}
