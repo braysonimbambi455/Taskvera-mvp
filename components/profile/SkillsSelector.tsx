@@ -1,8 +1,7 @@
 'use client'
 
 import { Check } from 'lucide-react'
-
-// The exact categories from your TaskVera image
+//taskvera categories
 const CATEGORIES = [
   'WordPress Development',
   'Web Development',
@@ -14,10 +13,13 @@ const CATEGORIES = [
   'AI Consultant',
   'Claude Experts',
   'Vibe Coders',
-  'Graphic Designers',
-  'Web Designers',
-  'Video Editors',
-  'Photo Editors',
+  'Graphic Design',
+  'Web Design',
+  'Video Editing',
+  'photography',
+  'Videography',
+  'Voice overs',
+  'Photo Editing',
   'Google Ads Experts',
   'SEO Experts',
   'Meta Ads Experts',

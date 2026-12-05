@@ -39,7 +39,7 @@ export default async function Home() {
     {
       title: "Creative & Media Solutions",
       icon: <Palette className="w-6 h-6 text-white" />,
-      items: ["Graphic Designers", "Web Designers", "Video Editors", "Photo Editors"]
+      items: ["Graphic Design", "Web Design", "Video Editing", "Photo Editing","Photography","Videography","Voice overs"]
     },
     {
       title: "Digital Marketing & Advertising",

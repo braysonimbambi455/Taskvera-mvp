@@ -101,10 +101,13 @@ export default function PostJob() {
             </optgroup>
 
             <optgroup label="Creative & Media">
-              <option value="Graphic Designers">Graphic Designers</option>
-              <option value="Web Designers">Web Designers</option>
-              <option value="Video Editors">Video Editors</option>
-              <option value="Photo Editors">Photo Editors</option>
+              <option value="Graphic Designers">Graphic Design</option>
+              <option value="Web Designers">Web Design</option>
+              <option value="Video Editors">Video Editing</option>
+              <option value="Photo Editors">Photo Editing</option>
+              <option value="Photography">Photography</option>       
+              <option value="Videography">Videography</option>       
+              <option value="Voice Overs">Voice Overs</option>       
             </optgroup>
 
             <optgroup label="Digital Marketing & Advertising">
