@@ -60,7 +60,7 @@ export default async function JobsPage({
           Browse the latest open jobs posted by companies across Kenya.
         </p>
         {categoryFilter && (
-          <Link href="/jobs" className="text-blue-600 font-bold hover:underline mt-4 inline-block">
+          <Link href="/jobs" className="text-emerald-600 font-bold hover:underline mt-4 inline-block">
             Clear filter and view all jobs
           </Link>
         )}
@@ -76,10 +76,10 @@ export default async function JobsPage({
               name="search"
               defaultValue={searchQuery}
               placeholder="Search job titles..." 
-              className="w-full border-2 border-gray-300 rounded-lg pl-12 pr-4 py-3 font-bold text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border-2 border-gray-300 rounded-lg pl-12 pr-4 py-3 font-bold text-black focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
-          <button type="submit" className="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 transition shadow-md">
+          <button type="submit" className="bg-emerald-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-emerald-700 transition shadow-md">
             Search
           </button>
         </form>
@@ -95,14 +95,14 @@ export default async function JobsPage({
               className={`bg-white border-2 rounded-2xl p-6 md:p-8 transition-all block ${
                 job.status === 'expired' 
                   ? 'border-gray-200 opacity-75 grayscale-[0.5]' 
-                  : 'border-gray-200 hover:shadow-lg hover:border-blue-300'
+                  : 'border-gray-200 hover:shadow-lg hover:border-emerald-300'
               }`}
             >
               <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
                 
                 <div className="flex-grow">
                   <div className="flex items-center gap-3 mb-2 flex-wrap">
-                    <span className="text-xs bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                    <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                       {job.category}
                     </span>
                     {job.status === 'expired' && (
@@ -139,8 +139,11 @@ export default async function JobsPage({
 
                 <div className="md:text-right border-t-2 md:border-t-0 md:border-l-2 border-gray-100 pt-4 md:pt-0 md:pl-8 flex flex-col justify-center md:min-w-[200px]">
                   <div className="text-xs text-gray-500 font-bold uppercase mb-1">Budget</div>
-                  <div className="text-lg font-extrabold text-blue-700 whitespace-nowrap mb-3">
-                    {formatKES(job.budget_min)} – {formatKES(job.budget_max)}
+                  <div className="text-lg font-extrabold text-emerald-700 whitespace-nowrap mb-3">
+                    {/* Handle optional budgets */}
+                    {job.budget_min && job.budget_max 
+                      ? `${formatKES(job.budget_min)} – ${formatKES(job.budget_max)}` 
+                      : 'Budget Negotiable'}
                   </div>
                   
                   <div className="text-xs text-gray-500 font-bold uppercase mb-1">Deadline</div>

@@ -20,7 +20,8 @@ export default function PostJob() {
     location: 'Remote' 
   })
 
-  const inputClass = 'w-full border-2 border-gray-400 rounded-lg p-3 text-black font-bold focus:outline-none focus:ring-2 focus:ring-blue-500'
+  // Changed focus ring to emerald to match the theme
+  const inputClass = 'w-full border-2 border-gray-400 rounded-lg p-3 text-black font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500'
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => { if (!data.user) router.push('/login') })
@@ -29,8 +30,11 @@ export default function PostJob() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     
-    if (Number(form.budget_max) < Number(form.budget_min)) {
-      return toast.error('Max budget cannot be less than min budget')
+    // Only validate budget if both fields are filled out
+    if (form.budget_min && form.budget_max) {
+      if (Number(form.budget_max) < Number(form.budget_min)) {
+        return toast.error('Max budget cannot be less than min budget')
+      }
     }
 
     setLoading(true)
@@ -45,8 +49,9 @@ export default function PostJob() {
       title: form.title, 
       description: form.description,
       category: form.category, 
-      budget_min: Number(form.budget_min),
-      budget_max: Number(form.budget_max), 
+      // Send null to the database if the budget is left blank
+      budget_min: form.budget_min ? Number(form.budget_min) : null,
+      budget_max: form.budget_max ? Number(form.budget_max) : null, 
       deadline: form.deadline || null, 
       location: form.location,
     })
@@ -55,6 +60,7 @@ export default function PostJob() {
     if (error) return toast.error(error.message)
     
     toast.success('Job posted successfully!')
+    // Hard reload to ensure dashboard updates
     window.location.href = '/dashboard/client'
   }
 
@@ -122,12 +128,12 @@ export default function PostJob() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-1">Min Budget (KES)</label>
-            <input required type="number" min="0" placeholder="e.g. 5000" value={form.budget_min} onChange={(e) => setForm({ ...form, budget_min: e.target.value })} className={inputClass} />
+            <label className="block text-sm font-bold text-gray-700 mb-1">Min Budget (KES) <span className="text-gray-400 font-normal">(Optional)</span></label>
+            <input type="number" min="0" placeholder="e.g. 5000" value={form.budget_min} onChange={(e) => setForm({ ...form, budget_min: e.target.value })} className={inputClass} />
           </div>
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-1">Max Budget (KES)</label>
-            <input required type="number" min="0" placeholder="e.g. 15000" value={form.budget_max} onChange={(e) => setForm({ ...form, budget_max: e.target.value })} className={inputClass} />
+            <label className="block text-sm font-bold text-gray-700 mb-1">Max Budget (KES) <span className="text-gray-400 font-normal">(Optional)</span></label>
+            <input type="number" min="0" placeholder="e.g. 15000" value={form.budget_max} onChange={(e) => setForm({ ...form, budget_max: e.target.value })} className={inputClass} />
           </div>
         </div>
 
@@ -142,7 +148,7 @@ export default function PostJob() {
           </div>
         </div>
 
-        <button disabled={loading} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:opacity-50 transition shadow-md mt-4">
+        <button disabled={loading} className="w-full bg-emerald-600 text-white py-3 rounded-lg font-bold hover:bg-emerald-700 disabled:opacity-50 transition shadow-md mt-4">
           {loading ? 'Posting Job...' : 'Post Job'}
         </button>
       </form>
