@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { formatKES, timeAgo } from '@/lib/utils'
+import ManageJobs from '@/components/dashboard/ManageJobs'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +18,8 @@ export default async function ClientDashboard() {
     .eq('id', user.id)
     .single()
 
-  if (profile?.role !== 'client') {
+  // Allow both clients and admins to view this page
+  if (profile?.role !== 'client' && profile?.role !== 'admin') {
     redirect('/dashboard/freelancer')
   }
 
@@ -45,7 +47,7 @@ export default async function ClientDashboard() {
 
   // 4. Calculate Stats
   const openJobs = jobs?.filter(j => j.status === 'open').length ?? 0
-  const inProgressJobs = activeContracts?.length ?? 0 // Count active contracts directly
+  const inProgressJobs = activeContracts?.length ?? 0
   const pendingProposals = proposals?.filter(p => p.status === 'pending').length ?? 0
 
   const stats = [
@@ -89,7 +91,9 @@ export default async function ClientDashboard() {
                 <div className="flex justify-between items-start mb-1">
                   <span className="font-bold text-black text-lg">{job.title}</span>
                   <span className={`text-xs font-bold uppercase tracking-wider px-2 py-1 rounded-md ${
-                    job.status === 'open' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                    job.status === 'open' ? 'bg-green-100 text-green-800' : 
+                    job.status === 'expired' ? 'bg-red-100 text-red-800' : 
+                    'bg-gray-100 text-gray-800'
                   }`}>
                     {job.status.replace('_', ' ')}
                   </span>
@@ -99,6 +103,12 @@ export default async function ClientDashboard() {
                 </div>
               </Link>
             ))}
+            {jobs?.length === 0 && (
+              <div className="text-center py-10 border-2 border-gray-200 rounded-lg bg-gray-50">
+                <p className="text-gray-600 font-bold mb-2">You haven't posted any jobs yet.</p>
+                <Link href="/post-job" className="text-blue-600 font-bold hover:underline">Post your first job</Link>
+              </div>
+            )}
           </div>
         </div>
 
@@ -187,6 +197,10 @@ export default async function ClientDashboard() {
         </div>
 
       </div>
+
+      {/* NEW: Manage Jobs (Edit, Delete, Deactivate) */}
+      <ManageJobs jobs={jobs ?? []} />
+
     </div>
   )
 }
