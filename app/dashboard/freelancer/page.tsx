@@ -72,7 +72,8 @@ export default async function FreelancerDashboard() {
   ]
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-12">
+    // Added bg-gray-50 and min-h-screen here
+    <div className="max-w-6xl mx-auto px-6 py-12 bg-gray-50 min-h-screen">
       {/* Header */}
       <div className="flex justify-between items-center flex-wrap gap-4 mb-8">
         <div>

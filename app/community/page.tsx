@@ -14,13 +14,14 @@ export default async function CommunityPage() {
   const { data: posts } = await supabase
     .from('posts')
     .select('*, profiles(full_name, role, avatar_url)')
-    .order('created_at', { ascending: true }) // Changed to ascending for chat history
+    .order('created_at', { ascending: true })
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12">
+    // Added bg-gray-50 and min-h-screen here to fix mobile visibility
+    <div className="max-w-4xl mx-auto px-6 py-12 bg-gray-50 min-h-screen">
       <div className="text-center mb-8">
         <h1 className="text-4xl font-extrabold text-black mb-2">Community</h1>
-        <p className="text-gray-600 font-bold">Connect, share tips, and hear from the TaskVera team.</p>
+        <p className="text-gray-800 font-bold">Connect, share tips, and hear from the TaskVera team.</p>
       </div>
 
       <CommunityChat 

@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     description: 'Connect with top talent in Kenya. Hire freelancers for web development, design, and more.',
     images: [
       {
-        url: '/og-image.png', // CHANGED TO .png
+        url: '/og-image.png',
         width: 1200,
         height: 630,
         alt: 'TaskVera - Hire Freelancers in Kenya',
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'TaskVera | Hire Skilled Freelancers in Kenya',
     description: 'Connect with top talent in Kenya.',
-    images: ['/og-image.png'], // CHANGED TO .png
+    images: ['/og-image.png'],
   },
 
   // 8. Robots
@@ -78,9 +78,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      {/* Added bg-gray-50 to the body to force a light background */}
+      <body className={`${inter.className} bg-gray-50 text-black`}>
         <Navbar />
-        <main className="min-h-[80vh]">{children}</main>
+        {/* Added bg-gray-50 and min-h-screen to the main wrapper */}
+        <main className="min-h-[85vh] bg-gray-50">{children}</main>
         <Footer />
         <Toaster position="top-right" richColors />
       </body>
