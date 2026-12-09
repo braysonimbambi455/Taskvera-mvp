@@ -10,7 +10,14 @@ export default async function CommunityPage() {
 
   if (!user) redirect('/login')
 
-  // Fetch the initial chat history (ordered oldest to newest for the chat layout)
+  // 1. Fetch the user's profile to check if they are an admin
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single()
+
+  // 2. Fetch the initial chat history (ordered oldest to newest for the chat layout)
   const { data: posts } = await supabase
     .from('posts')
     .select('*, profiles(full_name, role, avatar_url)')
@@ -27,6 +34,7 @@ export default async function CommunityPage() {
       <CommunityChat 
         initialPosts={posts || []} 
         currentUser={user} 
+        userRole={profile?.role || 'freelancer'} // 3. Pass the role to the component
       />
     </div>
   )

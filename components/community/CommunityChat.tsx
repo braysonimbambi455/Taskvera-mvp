@@ -2,35 +2,37 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { createPost, deletePost } from '@/app/community/actions'
-import { Send, ShieldCheck, Trash2 } from 'lucide-react'
+import { createPost, deletePost, clearAllPosts } from '@/app/community/actions'
+import { Send, ShieldCheck, Trash2, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { format } from 'date-fns'
 
 export default function CommunityChat({ 
   initialPosts, 
-  currentUser 
+  currentUser,
+  userRole
 }: { 
   initialPosts: any[], 
-  currentUser: any 
+  currentUser: any,
+  userRole: string
 }) {
   const supabase = createClient()
   const [posts, setPosts] = useState(initialPosts)
   const [content, setContent] = useState('')
   const [loading, setLoading] = useState(false)
   
-  // 1. Create a ref for the scrolling container itself
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
-  // 2. Scroll ONLY the container to the bottom
+  // This is now correct because we get the role from the page
+  const isAdmin = userRole === 'admin'
+
   useEffect(() => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight
     }
   }, [posts])
 
-  // 3. Subscribe to new posts in real-time
   useEffect(() => {
     const channel = supabase
       .channel('community_chat')
@@ -55,7 +57,6 @@ export default function CommunityChat({
     }
   }, [supabase])
 
-  // 4. Send Message
   async function handleSend(e: React.FormEvent) {
     e.preventDefault()
     if (!content.trim()) return
@@ -73,7 +74,6 @@ export default function CommunityChat({
     setLoading(false)
   }
 
-  // 5. Delete Message
   async function handleDelete(postId: string) {
     if (!confirm('Are you sure you want to delete this message?')) return
     
@@ -86,18 +86,46 @@ export default function CommunityChat({
     }
   }
 
+  async function handleClearAll() {
+    if (!confirm('⚠️ WARNING: Are you sure you want to delete ALL messages in the community? This cannot be undone.')) return
+
+    setLoading(true)
+    const res = await clearAllPosts()
+    
+    if (res.error) {
+      toast.error(res.error)
+    } else {
+      setPosts([]) 
+      toast.success('Community chat cleared successfully.')
+    }
+    setLoading(false)
+  }
+
   return (
     <div className="flex flex-col h-[calc(100dvh-200px)] sm:h-[700px] bg-white border-2 border-gray-200 rounded-2xl shadow-sm overflow-hidden">
       
       {/* Header */}
-      <div className="bg-emerald-700 p-4 text-white shrink-0">
-        <h2 className="text-xl font-extrabold flex items-center gap-2">
-          TaskVera Community Chat
-        </h2>
-        <p className="text-emerald-100 text-sm font-medium">Chat with freelancers and admins in real-time.</p>
+      <div className="bg-emerald-700 p-4 text-white shrink-0 flex justify-between items-center flex-wrap gap-2">
+        <div>
+          <h2 className="text-xl font-extrabold flex items-center gap-2">
+            TaskVera Community Chat
+          </h2>
+          <p className="text-emerald-100 text-sm font-medium">Chat with freelancers and admins in real-time.</p>
+        </div>
+        
+        {/* CLEAR ALL BUTTON FOR ADMINS */}
+        {isAdmin && (
+          <button
+            onClick={handleClearAll}
+            disabled={loading || posts.length === 0}
+            className="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 transition shadow-sm disabled:opacity-50"
+          >
+            <AlertTriangle className="w-3 h-3" /> Clear All
+          </button>
+        )}
       </div>
 
-      {/* Messages Area (Only this part scrolls) */}
+      {/* Messages Area */}
       <div 
         ref={scrollContainerRef}
         className="flex-grow overflow-y-auto p-4 sm:p-6 space-y-4 bg-gray-50"
@@ -110,18 +138,17 @@ export default function CommunityChat({
         
         {posts.map((post) => {
           const isMe = post.author_id === currentUser.id
-          const isAdmin = post.profiles?.role === 'admin'
+          const postAuthorIsAdmin = post.profiles?.role === 'admin'
 
           return (
             <div key={post.id} className={`flex flex-col group ${isMe ? 'items-end' : 'items-start'}`}>
               
-              {/* Name & Badge */}
               {!isMe && (
                 <div className="flex items-center gap-1 mb-1 ml-1">
                   <span className="text-xs font-bold text-gray-600">
                     {post.profiles?.full_name || 'User'}
                   </span>
-                  {isAdmin && (
+                  {postAuthorIsAdmin && (
                     <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded-sm flex items-center gap-1">
                       <ShieldCheck className="w-3 h-3" /> Admin
                     </span>
@@ -129,15 +156,12 @@ export default function CommunityChat({
                 </div>
               )}
 
-              {/* Chat Bubble & Delete Button Container */}
               <div className={`flex items-center gap-2 ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
-                
-                {/* Chat Bubble */}
                 <div 
                   className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2 ${
                     isMe 
                       ? 'bg-emerald-600 text-white rounded-br-sm' 
-                      : isAdmin 
+                      : postAuthorIsAdmin 
                         ? 'bg-amber-100 text-black border border-amber-300 rounded-bl-sm'
                         : 'bg-white text-black border border-gray-200 rounded-bl-sm shadow-sm'
                   }`}
@@ -150,8 +174,7 @@ export default function CommunityChat({
                   </div>
                 </div>
 
-                {/* DELETE BUTTON */}
-                {isMe && (
+                {(isMe || isAdmin) && (
                   <button
                     onClick={() => handleDelete(post.id)}
                     className="opacity-0 group-hover:opacity-100 transition-opacity p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full"
@@ -160,16 +183,13 @@ export default function CommunityChat({
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
-
               </div>
             </div>
           )
         })}
-        {/* We keep this div at the bottom, but we won't use scrollIntoView anymore */}
         <div ref={bottomRef} />
       </div>
 
-      {/* Input Area (Fixed at the bottom) */}
       <form onSubmit={handleSend} className="p-3 sm:p-4 bg-white border-t-2 border-gray-100 flex gap-2 shrink-0">
         <input
           type="text"
