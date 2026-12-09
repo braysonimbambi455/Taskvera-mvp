@@ -3,9 +3,10 @@
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { createPost, deletePost, clearAllPosts } from '@/app/community/actions'
-import { Send, ShieldCheck, Trash2, AlertTriangle } from 'lucide-react'
+import { Send, ShieldCheck, Trash2, AlertTriangle, Smile } from 'lucide-react'
 import { toast } from 'sonner'
 import { format } from 'date-fns'
+import EmojiPicker from 'emoji-picker-react'
 
 export default function CommunityChat({ 
   initialPosts, 
@@ -20,19 +21,33 @@ export default function CommunityChat({
   const [posts, setPosts] = useState(initialPosts)
   const [content, setContent] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false)
   
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const emojiPickerRef = useRef<HTMLDivElement>(null)
 
-  // This is now correct because we get the role from the page
   const isAdmin = userRole === 'admin'
 
+  // 1. Scroll to bottom
   useEffect(() => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight
     }
   }, [posts])
 
+  // 2. Close emoji picker when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target as Node)) {
+        setShowEmojiPicker(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  // 3. Real-time subscription
   useEffect(() => {
     const channel = supabase
       .channel('community_chat')
@@ -113,7 +128,6 @@ export default function CommunityChat({
           <p className="text-emerald-100 text-sm font-medium">Chat with freelancers and admins in real-time.</p>
         </div>
         
-        {/* CLEAR ALL BUTTON FOR ADMINS */}
         {isAdmin && (
           <button
             onClick={handleClearAll}
@@ -190,7 +204,32 @@ export default function CommunityChat({
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={handleSend} className="p-3 sm:p-4 bg-white border-t-2 border-gray-100 flex gap-2 shrink-0">
+      {/* Input Area */}
+      <form onSubmit={handleSend} className="p-3 sm:p-4 bg-white border-t-2 border-gray-100 flex gap-2 shrink-0 relative">
+        
+        {/* Emoji Picker Popup */}
+        {showEmojiPicker && (
+          <div ref={emojiPickerRef} className="absolute bottom-20 left-4 z-50 shadow-2xl">
+            <EmojiPicker 
+              onEmojiClick={(emojiData) => {
+                setContent((prev) => prev + emojiData.emoji)
+              }}
+              width={300}
+              height={400}
+            />
+          </div>
+        )}
+
+        {/* Emoji Toggle Button */}
+        <button
+          type="button"
+          onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+          className={`p-3 rounded-lg transition shrink-0 ${showEmojiPicker ? 'bg-emerald-50 text-emerald-600' : 'text-gray-500 hover:text-emerald-600 hover:bg-emerald-50'}`}
+          title="Add Emoji"
+        >
+          <Smile className="w-6 h-6" />
+        </button>
+
         <input
           type="text"
           value={content}
