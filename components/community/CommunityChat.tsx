@@ -18,14 +18,19 @@ export default function CommunityChat({
   const [posts, setPosts] = useState(initialPosts)
   const [content, setContent] = useState('')
   const [loading, setLoading] = useState(false)
+  
+  // 1. Create a ref for the scrolling container itself
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
-  // 1. Auto-scroll to the bottom
+  // 2. Scroll ONLY the container to the bottom
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight
+    }
   }, [posts])
 
-  // 2. Subscribe to new posts in real-time
+  // 3. Subscribe to new posts in real-time
   useEffect(() => {
     const channel = supabase
       .channel('community_chat')
@@ -50,7 +55,7 @@ export default function CommunityChat({
     }
   }, [supabase])
 
-  // 3. Send Message
+  // 4. Send Message
   async function handleSend(e: React.FormEvent) {
     e.preventDefault()
     if (!content.trim()) return
@@ -68,7 +73,7 @@ export default function CommunityChat({
     setLoading(false)
   }
 
-  // 4. Delete Message
+  // 5. Delete Message
   async function handleDelete(postId: string) {
     if (!confirm('Are you sure you want to delete this message?')) return
     
@@ -82,7 +87,6 @@ export default function CommunityChat({
   }
 
   return (
-    // CHANGED: Responsive height for mobile devices
     <div className="flex flex-col h-[calc(100dvh-200px)] sm:h-[700px] bg-white border-2 border-gray-200 rounded-2xl shadow-sm overflow-hidden">
       
       {/* Header */}
@@ -93,8 +97,11 @@ export default function CommunityChat({
         <p className="text-emerald-100 text-sm font-medium">Chat with freelancers and admins in real-time.</p>
       </div>
 
-      {/* Messages Area (Scrollable) */}
-      <div className="flex-grow overflow-y-auto p-4 sm:p-6 space-y-4 bg-gray-50">
+      {/* Messages Area (Only this part scrolls) */}
+      <div 
+        ref={scrollContainerRef}
+        className="flex-grow overflow-y-auto p-4 sm:p-6 space-y-4 bg-gray-50"
+      >
         {posts.length === 0 && (
           <div className="text-center text-gray-500 font-bold mt-10">
             No messages yet. Be the first to say hello!
@@ -158,6 +165,7 @@ export default function CommunityChat({
             </div>
           )
         })}
+        {/* We keep this div at the bottom, but we won't use scrollIntoView anymore */}
         <div ref={bottomRef} />
       </div>
 
