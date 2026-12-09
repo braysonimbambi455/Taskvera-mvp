@@ -193,7 +193,9 @@ export default function Navbar() {
                 )}
 
                 <Link href="/contracts" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Contracts</Link>
-                <Link href="/messages" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Messages</Link>
+                
+                {/* REMOVED MESSAGES LINK HERE */}
+
                 <Link href="/notifications" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800 flex justify-between">
                   <span>Notifications</span>
                   {unread > 0 && <span className="bg-red-500 text-white text-[10px] font-bold rounded-full px-1">{unread}</span>}
