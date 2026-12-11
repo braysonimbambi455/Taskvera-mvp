@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -32,7 +33,7 @@ export default function Navbar() {
           .from('notifications')
           .select('*', { count: 'exact', head: true })
           .eq('user_id', data.user.id)
-          .eq('read', false)
+          .eq('is_read', false)
         setUnread(count ?? 0)
       }
       setLoadingProfile(false)
@@ -67,7 +68,6 @@ export default function Navbar() {
         : 'text-gray-100 hover:text-amber-300'
     }`
 
-  // Logic to handle the dashboard route based on role
   const dashboardLink = loadingProfile 
     ? '/dashboard' 
     : profile?.role === 'admin' 
@@ -80,11 +80,27 @@ export default function Navbar() {
     <nav className="bg-gray-900 border-b-2 border-amber-500 sticky top-0 z-50 shadow-lg">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex justify-between items-center h-16">
+          
+          {/* LOGO AND TEXT INTEGRATION */}
           <Link
             href="/"
-            className="text-2xl font-extrabold text-white tracking-tight hover:text-amber-300 transition-colors outline-none focus:outline-none shrink-0"
+            className="flex items-center gap-3 outline-none focus:outline-none shrink-0"
           >
-            Task<span className="text-amber-400">Vera</span>
+            {/* Logo Wrapper (Larger size) */}
+            <div className="bg-white px-2 py-1.5 rounded-md flex items-center justify-center">
+              <Image 
+                src="/logo.jpg" 
+                alt="TaskVera Logo" 
+                width={160} 
+                height={50} 
+                className="object-contain h-10 w-auto" // h-10 makes it larger than before
+                priority
+              />
+            </div>
+            {/* Restored Text */}
+            <span className="text-2xl font-extrabold text-white tracking-tight hidden sm:block">
+              Task<span className="text-amber-400">Vera</span>
+            </span>
           </Link>
 
           {/* Desktop menu */}
@@ -194,8 +210,6 @@ export default function Navbar() {
 
                 <Link href="/contracts" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800">Contracts</Link>
                 
-                {/* REMOVED MESSAGES LINK HERE */}
-
                 <Link href="/notifications" className="py-3 px-3 rounded-lg text-gray-100 font-semibold hover:bg-gray-800 flex justify-between">
                   <span>Notifications</span>
                   {unread > 0 && <span className="bg-red-500 text-white text-[10px] font-bold rounded-full px-1">{unread}</span>}
