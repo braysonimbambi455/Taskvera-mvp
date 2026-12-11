@@ -35,7 +35,17 @@ export const metadata: Metadata = {
   authors: [{ name: 'TaskVera' }],
   creator: 'TaskVera',
 
-  // 6. Open Graph (For WhatsApp, Facebook, LinkedIn link previews)
+  // 6. Icons (Forced Favicon Update)
+  icons: {
+    icon: [
+      { url: '/taskvera.ico?v=2', type: 'image/x-icon' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png' },
+    ],
+  },
+
+  // 7. Open Graph (For WhatsApp, Facebook, LinkedIn link previews)
   openGraph: {
     type: 'website',
     locale: 'en_KE',
@@ -53,7 +63,7 @@ export const metadata: Metadata = {
     ],
   },
 
-  // 7. Twitter Card
+  // 8. Twitter Card
   twitter: {
     card: 'summary_large_image',
     title: 'TaskVera | Hire Skilled Freelancers in Kenya',
@@ -61,7 +71,7 @@ export const metadata: Metadata = {
     images: ['/og-image.png'],
   },
 
-  // 8. Robots
+  // 9. Robots
   robots: {
     index: true,
     follow: true,
@@ -78,10 +88,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      {/* Added bg-gray-50 to the body to force a light background */}
       <body className={`${inter.className} bg-gray-50 text-black`}>
         <Navbar />
-        {/* Added bg-gray-50 and min-h-screen to the main wrapper */}
         <main className="min-h-[85vh] bg-gray-50">{children}</main>
         <Footer />
         <Toaster position="top-right" richColors />
