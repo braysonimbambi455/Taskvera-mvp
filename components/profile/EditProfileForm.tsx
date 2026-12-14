@@ -7,7 +7,8 @@ import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import SkillsSelector from '@/components/profile/SkillsSelector'
 
-const MAX_SIZE = 1 * 1024 * 1024 // 1 MB
+// Changed from 1 MB to 300 KB
+const MAX_SIZE = 300 * 1024 // 300 KB
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp']
 
 export default function EditProfileForm({
@@ -28,10 +29,9 @@ export default function EditProfileForm({
     bio: profile.bio ?? '',
     hourly_rate: profile.hourly_rate ?? '',
     portfolio_url: profile.portfolio_url ?? '',
-    phone: profile.phone ?? '', // NEW: Phone Number
+    phone: profile.phone ?? '',
   })
   
-  // Use state array for skills
   const [skills, setSkills] = useState<string[]>(profile.skills ?? [])
 
   const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatar_url)
@@ -49,8 +49,10 @@ export default function EditProfileForm({
       toast.error('Only JPG, PNG, or WEBP allowed')
       return
     }
+    
+    // Updated error message
     if (file.size > MAX_SIZE) {
-      toast.error('Image must be 1 MB or smaller')
+      toast.error('Image must be 300 KB or smaller')
       return
     }
 
@@ -91,7 +93,6 @@ export default function EditProfileForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     
-    // Validation for freelancers
     if (profile.role === 'freelancer' && skills.length === 0) {
       toast.error('Please select at least one service category.')
       return
@@ -105,7 +106,7 @@ export default function EditProfileForm({
       skills: skills.length > 0 ? skills : null,
       hourly_rate: form.hourly_rate ? Number(form.hourly_rate) : null,
       portfolio_url: form.portfolio_url || null,
-      phone: form.phone || null, // Save phone number
+      phone: form.phone || null,
     }
 
     if (profile.role === 'freelancer') {
@@ -163,8 +164,9 @@ export default function EditProfileForm({
           >
             {uploading ? 'Uploading…' : 'Change Photo'}
           </button>
+          {/* Updated helper text */}
           <p className="text-sm text-black font-bold mt-2">
-            JPG, PNG, or WEBP · Max 1 MB
+            JPG, PNG, or WEBP · Max 300 KB
           </p>
           <input
             ref={fileRef}
