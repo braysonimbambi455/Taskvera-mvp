@@ -33,7 +33,7 @@ export default function Navbar() {
           .from('notifications')
           .select('*', { count: 'exact', head: true })
           .eq('user_id', data.user.id)
-          .eq('is_read', false)
+          .eq('read', false) // FIXED: column is 'read', not 'is_read'
         setUnread(count ?? 0)
       }
       setLoadingProfile(false)
@@ -62,7 +62,7 @@ export default function Navbar() {
   }
 
   const linkClass = (href: string) =>
-    `text-[15px] font-semibold tracking-wide transition-colors duration-150 outline-none focus:outline-none whitespace-nowrap ${
+    `text-[14px] lg:text-[15px] font-semibold tracking-wide transition-colors duration-150 outline-none focus:outline-none whitespace-nowrap ${
       isActive(href)
         ? 'text-amber-400'
         : 'text-gray-100 hover:text-amber-300'
@@ -78,33 +78,33 @@ export default function Navbar() {
 
   return (
     <nav className="bg-gray-900 border-b-2 border-amber-500 sticky top-0 z-50 shadow-lg">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex justify-between items-center h-16">
+      {/* Widened container from max-w-6xl to max-w-7xl */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        {/* Added gap-4 so logo+text can never touch the menu */}
+        <div className="flex justify-between items-center h-16 gap-4">
           
-          {/* LOGO AND TEXT INTEGRATION */}
+          {/* LOGO AND TEXT */}
           <Link
             href="/"
-            className="flex items-center gap-3 outline-none focus:outline-none shrink-0"
+            className="flex items-center gap-2 sm:gap-3 outline-none focus:outline-none shrink-0"
           >
-            {/* Logo Wrapper (Larger size) */}
-            <div className="bg-white px-2 py-1.5 rounded-md flex items-center justify-center">
+            <div className="bg-white px-1.5 py-1 rounded-md flex items-center justify-center">
               <Image 
                 src="/logo.jpg" 
                 alt="TaskVera Logo" 
                 width={160} 
                 height={50} 
-                className="object-contain h-10 w-auto" // h-10 makes it larger than before
+                className="object-contain h-8 lg:h-10 w-auto"
                 priority
               />
             </div>
-            {/* Restored Text */}
-            <span className="text-2xl font-extrabold text-white tracking-tight hidden sm:block">
+            <span className="text-xl lg:text-2xl font-extrabold text-white tracking-tight hidden sm:block">
               Task<span className="text-amber-400">Vera</span>
             </span>
           </Link>
 
-          {/* Desktop menu */}
-          <div className="hidden md:flex items-center gap-4 lg:gap-6">
+          {/* Desktop menu: tight gap on md (tablet), wider on lg/xl */}
+          <div className="hidden md:flex items-center gap-2 lg:gap-5 xl:gap-6">
             <Link href="/" className={linkClass('/')}>Home</Link>
             <Link href="/jobs" className={linkClass('/jobs')}>Find Work</Link>
             <Link href="/freelancers" className={linkClass('/freelancers')}>Freelancers</Link>
@@ -153,23 +153,23 @@ export default function Navbar() {
 
                 <Link
                   href={`/profile/${user.id}`}
-                  className={`text-[15px] font-semibold transition-colors outline-none focus:outline-none whitespace-nowrap ${
+                  className={`text-[14px] lg:text-[15px] font-semibold transition-colors outline-none focus:outline-none whitespace-nowrap ${
                     pathname?.startsWith('/profile') ? 'text-amber-400' : 'text-gray-100 hover:text-amber-300'
                   }`}
                 >
                   {profile?.full_name?.split(' ')[0] ?? 'Profile'}
                 </Link>
 
-                <button onClick={logout} className="text-[15px] font-semibold text-red-400 hover:text-red-300 transition-colors outline-none focus:outline-none whitespace-nowrap">
+                <button onClick={logout} className="text-[14px] lg:text-[15px] font-semibold text-red-400 hover:text-red-300 transition-colors outline-none focus:outline-none whitespace-nowrap">
                   Logout
                 </button>
               </>
             ) : (
               <>
-                <Link href="/login" className="text-[15px] font-semibold text-gray-100 hover:text-amber-300 transition-colors outline-none focus:outline-none">
+                <Link href="/login" className="text-[14px] lg:text-[15px] font-semibold text-gray-100 hover:text-amber-300 transition-colors outline-none focus:outline-none">
                   Login
                 </Link>
-                <Link href="/register" className="bg-amber-500 text-gray-900 px-4 py-2 rounded-lg font-bold text-[15px] hover:bg-amber-400 transition-colors shadow-md outline-none focus:outline-none">
+                <Link href="/register" className="bg-amber-500 text-gray-900 px-4 py-2 rounded-lg font-bold text-[14px] lg:text-[15px] hover:bg-amber-400 transition-colors shadow-md outline-none focus:outline-none">
                   Sign Up
                 </Link>
               </>
