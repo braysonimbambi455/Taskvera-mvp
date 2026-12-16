@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { formatKES, timeAgo } from '@/lib/utils'
 import ProposalForm from '@/components/ProposalForm'
+import ShareJobButton from '@/components/ShareJobButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,7 +73,10 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
               {job.profiles?.company_name ?? job.profiles?.full_name}
             </div>
           </div>
-          <div className="flex gap-3 items-center">
+          <div className="flex gap-3 items-center flex-wrap">
+            {/* NEW: WhatsApp Share Button */}
+            <ShareJobButton jobId={job.id} jobTitle={job.title} />
+            
             <span className="text-sm text-gray-600 font-bold">{count ?? 0} proposals</span>
             {user ? (
               user.id === job.client_id ? (
