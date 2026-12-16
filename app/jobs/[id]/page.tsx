@@ -1,9 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { formatKES, timeAgo } from '@/lib/utils'
+import { formatKES, formatJobRate } from '@/lib/utils'
 import ProposalForm from '@/components/ProposalForm'
 import ShareJobButton from '@/components/ShareJobButton'
+import JobTypeBadge from '@/components/jobs/JobTypeBadge'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,14 +24,36 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
   const { count } = await supabase.from('proposals')
     .select('*', { count: 'exact', head: true }).eq('job_id', id)
 
+  const isLongTerm = job.job_type === 'long_term'
+  const hasBudget = job.budget_min != null && job.budget_max != null
+
+  const rateLabel = isLongTerm
+    ? job.rate_type === 'hourly'
+      ? 'Hourly Rate'
+      : 'Monthly Retainer'
+    : 'Budget'
+
+  const rateDisplay = hasBudget
+    ? formatJobRate({
+        rate_type: job.rate_type,
+        budget_min: Number(job.budget_min),
+        budget_max: Number(job.budget_max),
+      })
+    : 'Budget Negotiable'
+
   return (
     <div className="max-w-4xl mx-auto px-6 py-12">
       <Link href="/jobs" className="text-blue-600 font-bold text-sm hover:underline">← Back to jobs</Link>
       <div className="bg-white border-2 border-gray-200 rounded-2xl p-8 mt-4 shadow-sm">
+
+        {/* Category + Job Type badges */}
         <div className="flex justify-between items-start flex-wrap gap-3">
-          <span className="text-xs bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full">
-            {job.category}
-          </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full">
+              {job.category}
+            </span>
+            <JobTypeBadge type={job.job_type} />
+          </div>
           <span className="text-xs text-gray-500 font-bold">
             Posted on {new Date(job.created_at).toLocaleDateString('en-KE', { 
               day: 'numeric', month: 'short', year: 'numeric' 
@@ -40,23 +63,37 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
 
         <h1 className="text-3xl font-extrabold text-black mt-4">{job.title}</h1>
 
+        {/* Info grid: Rate / (Deadline or Duration) / Location */}
         <div className="grid md:grid-cols-3 gap-4 my-6">
           <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-            <div className="text-xs text-gray-500 font-bold uppercase">Budget</div>
+            <div className="text-xs text-gray-500 font-bold uppercase">{rateLabel}</div>
             <div className="font-extrabold text-blue-700 mt-1">
-              {formatKES(job.budget_min)} – {formatKES(job.budget_max)}
+              {rateDisplay}
             </div>
           </div>
-          <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-            <div className="text-xs text-gray-500 font-bold uppercase">Deadline</div>
-            <div className="font-bold text-black mt-1">
-              {job.deadline 
-                ? new Date(job.deadline).toLocaleDateString('en-KE', { 
-                    day: 'numeric', month: 'short', year: 'numeric' 
-                  }) 
-                : 'Flexible'}
+
+          {isLongTerm ? (
+            <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+              <div className="text-xs text-gray-500 font-bold uppercase">Duration</div>
+              <div className="font-bold text-black mt-1">
+                {job.duration_months
+                  ? `${job.duration_months} month${job.duration_months === 1 ? '' : 's'}`
+                  : 'Ongoing'}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+              <div className="text-xs text-gray-500 font-bold uppercase">Deadline</div>
+              <div className="font-bold text-black mt-1">
+                {job.deadline 
+                  ? new Date(job.deadline).toLocaleDateString('en-KE', { 
+                      day: 'numeric', month: 'short', year: 'numeric' 
+                    }) 
+                  : 'Flexible'}
+              </div>
+            </div>
+          )}
+
           <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
             <div className="text-xs text-gray-500 font-bold uppercase">Location</div>
             <div className="font-bold text-black mt-1">{job.location}</div>
@@ -74,7 +111,6 @@ export default async function JobDetail({ params }: { params: Promise<{ id: stri
             </div>
           </div>
           <div className="flex gap-3 items-center flex-wrap">
-            {/* NEW: WhatsApp Share Button */}
             <ShareJobButton jobId={job.id} jobTitle={job.title} />
             
             <span className="text-sm text-gray-600 font-bold">{count ?? 0} proposals</span>

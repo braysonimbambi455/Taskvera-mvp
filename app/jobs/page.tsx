@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
-import { formatKES, timeAgo } from '@/lib/utils'
+import { formatKES, formatJobRate } from '@/lib/utils'
 import { Search, MapPin, Calendar, Briefcase } from 'lucide-react'
+import JobTypeBadge from '@/components/jobs/JobTypeBadge'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,7 @@ export default async function JobsPage({
   let query = supabase
     .from('jobs')
     .select('*, profiles!jobs_client_id_fkey(full_name, company_name, avatar_url)')
-    .in('status', ['open', 'expired']) // Fetch both open and expired jobs
+    .in('status', ['open', 'expired'])
     .order('created_at', { ascending: false })
 
   // 2. Apply filters if they exist
@@ -44,9 +45,9 @@ export default async function JobsPage({
 
   // 3. Sort: OPEN jobs first, EXPIRED jobs at the bottom
   const sortedJobs = jobs?.sort((a, b) => {
-    if (a.status === 'expired' && b.status !== 'expired') return 1;  // a is expired, move down
-    if (a.status !== 'expired' && b.status === 'expired') return -1; // b is expired, move down
-    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    if (a.status === 'expired' && b.status !== 'expired') return 1
+    if (a.status !== 'expired' && b.status === 'expired') return -1
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   })
 
   return (
@@ -88,85 +89,119 @@ export default async function JobsPage({
       {/* Job Grid */}
       {sortedJobs && sortedJobs.length > 0 ? (
         <div className="grid gap-6">
-          {sortedJobs.map((job) => (
-            <Link
-              key={job.id}
-              href={`/jobs/${job.id}`}
-              className={`bg-white border-2 rounded-2xl p-6 md:p-8 transition-all block ${
-                job.status === 'expired' 
-                  ? 'border-gray-200 opacity-75 grayscale-[0.5]' 
-                  : 'border-gray-200 hover:shadow-lg hover:border-emerald-300'
-              }`}
-            >
-              <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
-                
-                <div className="flex-grow">
-                  <div className="flex items-center gap-3 mb-2 flex-wrap">
-                    <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                      {job.category}
-                    </span>
-                    {job.status === 'expired' && (
-                      <span className="text-xs bg-red-100 text-red-800 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                        Expired
+          {sortedJobs.map((job) => {
+            const isLongTerm = job.job_type === 'long_term'
+            const hasBudget = job.budget_min != null && job.budget_max != null
+
+            const rateLabel = isLongTerm
+              ? job.rate_type === 'hourly' ? 'Hourly Rate' : 'Monthly Rate'
+              : 'Budget'
+
+            const rateDisplay = hasBudget
+              ? formatJobRate({
+                  rate_type: job.rate_type,
+                  budget_min: Number(job.budget_min),
+                  budget_max: Number(job.budget_max),
+                })
+              : 'Budget Negotiable'
+
+            return (
+              <Link
+                key={job.id}
+                href={`/jobs/${job.id}`}
+                className={`bg-white border-2 rounded-2xl p-6 md:p-8 transition-all block ${
+                  job.status === 'expired' 
+                    ? 'border-gray-200 opacity-75 grayscale-[0.5]' 
+                    : 'border-gray-200 hover:shadow-lg hover:border-emerald-300'
+                }`}
+              >
+                <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
+                  
+                  <div className="flex-grow">
+                    <div className="flex items-center gap-3 mb-2 flex-wrap">
+                      <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                        {job.category}
                       </span>
-                    )}
-                    <span className="text-sm text-gray-600 font-bold flex items-center gap-1">
-                      <MapPin className="w-3 h-3" /> {job.location || 'Remote'}
-                    </span>
-                  </div>
-                  
-                  <h3 className="text-2xl font-extrabold text-black mb-2">
-                    {job.title}
-                  </h3>
-                  
-                  <p className="text-gray-700 font-medium line-clamp-2 mb-4">
-                    {job.description}
-                  </p>
+                      <JobTypeBadge type={job.job_type} />
+                      {job.status === 'expired' && (
+                        <span className="text-xs bg-red-100 text-red-800 font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                          Expired
+                        </span>
+                      )}
+                      <span className="text-sm text-gray-600 font-bold flex items-center gap-1">
+                        <MapPin className="w-3 h-3" /> {job.location || 'Remote'}
+                      </span>
+                    </div>
+                    
+                    <h3 className="text-2xl font-extrabold text-black mb-2">
+                      {job.title}
+                    </h3>
+                    
+                    <p className="text-gray-700 font-medium line-clamp-2 mb-4">
+                      {job.description}
+                    </p>
 
-                  <div className="flex flex-wrap items-center gap-4 text-sm font-bold text-gray-600">
-                    <span className="flex items-center gap-1">
-                      <Briefcase className="w-4 h-4" /> 
-                      {job.profiles?.company_name || job.profiles?.full_name || 'Client'}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" /> 
-                      Posted on {new Date(job.created_at).toLocaleDateString('en-KE', { 
-                        day: 'numeric', month: 'short', year: 'numeric' 
-                      })}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="md:text-right border-t-2 md:border-t-0 md:border-l-2 border-gray-100 pt-4 md:pt-0 md:pl-8 flex flex-col justify-center md:min-w-[200px]">
-                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Budget</div>
-                  <div className="text-lg font-extrabold text-emerald-700 whitespace-nowrap mb-3">
-                    {/* Handle optional budgets */}
-                    {job.budget_min && job.budget_max 
-                      ? `${formatKES(job.budget_min)} – ${formatKES(job.budget_max)}` 
-                      : 'Budget Negotiable'}
-                  </div>
-                  
-                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Deadline</div>
-                  <div className="text-sm font-bold text-black mb-4">
-                    {job.deadline 
-                      ? new Date(job.deadline).toLocaleDateString('en-KE', { 
+                    <div className="flex flex-wrap items-center gap-4 text-sm font-bold text-gray-600">
+                      <span className="flex items-center gap-1">
+                        <Briefcase className="w-4 h-4" /> 
+                        {job.profiles?.company_name || job.profiles?.full_name || 'Client'}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" /> 
+                        Posted on {new Date(job.created_at).toLocaleDateString('en-KE', { 
                           day: 'numeric', month: 'short', year: 'numeric' 
-                        }) 
-                      : 'Flexible'}
+                        })}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className={`inline-block text-sm font-bold px-6 py-2 rounded-lg transition text-center w-full ${
-                    job.status === 'expired' 
-                      ? 'bg-gray-300 text-gray-600 cursor-not-allowed' 
-                      : 'bg-gray-900 text-white hover:bg-gray-800'
-                  }`}>
-                    {job.status === 'expired' ? 'Expired' : 'View Job'}
+                  <div className="md:text-right border-t-2 md:border-t-0 md:border-l-2 border-gray-100 pt-4 md:pt-0 md:pl-8 flex flex-col justify-center md:min-w-[200px]">
+                    <div className="text-xs text-gray-500 font-bold uppercase mb-1">
+                      {rateLabel}
+                    </div>
+                    <div className="text-lg font-extrabold text-emerald-700 whitespace-nowrap mb-3">
+                      {rateDisplay}
+                    </div>
+                    
+                    {isLongTerm ? (
+                      <>
+                        <div className="text-xs text-gray-500 font-bold uppercase mb-1">
+                          Duration
+                        </div>
+                        <div className="text-sm font-bold text-black mb-4">
+                          {job.duration_months
+                            ? `${job.duration_months} month${job.duration_months === 1 ? '' : 's'}`
+                            : 'Ongoing'}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-xs text-gray-500 font-bold uppercase mb-1">
+                          Deadline
+                        </div>
+                        <div className="text-sm font-bold text-black mb-4">
+                          {job.deadline 
+                            ? new Date(job.deadline).toLocaleDateString('en-KE', { 
+                                day: 'numeric', month: 'short', year: 'numeric' 
+                              }) 
+                            : 'Flexible'}
+                        </div>
+                      </>
+                    )}
+
+                    <div className={`inline-block text-sm font-bold px-6 py-2 rounded-lg transition text-center w-full ${
+                      job.status === 'expired' 
+                        ? 'bg-gray-300 text-gray-600 cursor-not-allowed' 
+                        : 'bg-gray-900 text-white hover:bg-gray-800'
+                    }`}>
+                      {job.status === 'expired' ? 'Expired' : 'View Job'}
+                    </div>
                   </div>
+
                 </div>
-
-              </div>
-            </Link>
-          ))}
+              </Link>
+            )
+          })}
         </div>
       ) : (
         <div className="text-center py-20 bg-gray-50 rounded-2xl border-2 border-gray-200">

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { formatKES, timeAgo } from '@/lib/utils'
+import { formatKES, formatJobRate, timeAgo } from '@/lib/utils'
 import { 
   Code2, 
   Bot, 
@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Briefcase
 } from 'lucide-react'
+import JobTypeBadge from '@/components/jobs/JobTypeBadge'
 
 export const dynamic = 'force-dynamic'
 
@@ -143,36 +144,61 @@ export default async function Home() {
           </div>
           
           <div className="grid md:grid-cols-2 gap-6">
-            {recentJobs?.map((job: any) => (
-              <Link
-                key={job.id}
-                href={`/jobs/${job.id}`}
-                className="bg-white border-2 border-gray-200 rounded-xl p-6 hover:shadow-lg transition"
-              >
-                <div className="flex justify-between items-start">
-                  <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-1 rounded">
-                    {job.category}
-                  </span>
-                  <span className="text-xs text-gray-500 font-bold">
-                    {timeAgo(job.created_at)}
-                  </span>
-                </div>
-                <h3 className="text-lg font-extrabold text-black mt-3 line-clamp-2">
-                  {job.title}
-                </h3>
-                <p className="text-gray-800 font-medium text-sm line-clamp-2 mt-2">
-                  {job.description}
-                </p>
-                <div className="flex justify-between mt-4 text-sm border-t-2 border-gray-100 pt-3">
-                  <span className="font-extrabold text-emerald-700">
-                    {formatKES(job.budget_min)} – {formatKES(job.budget_max)}
-                  </span>
-                  <span className="text-gray-800 font-bold">
-                    {job.profiles?.company_name || job.profiles?.full_name || 'Client'}
-                  </span>
-                </div>
-              </Link>
-            ))}
+            {recentJobs?.map((job: any) => {
+              const isLongTerm = job.job_type === 'long_term'
+              const hasBudget = job.budget_min != null && job.budget_max != null
+
+              const rateLabel = isLongTerm
+                ? job.rate_type === 'hourly' ? 'Hourly' : 'Monthly'
+                : 'Budget'
+
+              const rateDisplay = hasBudget
+                ? formatJobRate({
+                    rate_type: job.rate_type,
+                    budget_min: Number(job.budget_min),
+                    budget_max: Number(job.budget_max),
+                  })
+                : 'Negotiable'
+
+              return (
+                <Link
+                  key={job.id}
+                  href={`/jobs/${job.id}`}
+                  className="bg-white border-2 border-gray-200 rounded-xl p-6 hover:shadow-lg transition"
+                >
+                  <div className="flex justify-between items-start flex-wrap gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-1 rounded">
+                        {job.category}
+                      </span>
+                      <JobTypeBadge type={job.job_type} />
+                    </div>
+                    <span className="text-xs text-gray-500 font-bold">
+                      {timeAgo(job.created_at)}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-extrabold text-black mt-3 line-clamp-2">
+                    {job.title}
+                  </h3>
+                  <p className="text-gray-800 font-medium text-sm line-clamp-2 mt-2">
+                    {job.description}
+                  </p>
+                  <div className="flex justify-between items-start mt-4 text-sm border-t-2 border-gray-100 pt-3 gap-2 flex-wrap">
+                    <div>
+                      <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
+                        {rateLabel}
+                      </div>
+                      <span className="font-extrabold text-emerald-700">
+                        {rateDisplay}
+                      </span>
+                    </div>
+                    <span className="text-gray-800 font-bold text-right">
+                      {job.profiles?.company_name || job.profiles?.full_name || 'Client'}
+                    </span>
+                  </div>
+                </Link>
+              )
+            })}
             
             {(!recentJobs || recentJobs.length === 0) && (
               <div className="col-span-2 text-center py-10 bg-gray-50 border-2 border-gray-200 rounded-xl">

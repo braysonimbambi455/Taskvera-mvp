@@ -6,7 +6,8 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { deleteJob, toggleJobStatus } from '@/app/dashboard/client/job-actions'
 import { Edit, Trash2, Power, Eye } from 'lucide-react'
-import { formatKES } from '@/lib/utils'
+import { formatKES, formatJobRate } from '@/lib/utils'
+import JobTypeBadge from '@/components/jobs/JobTypeBadge'
 
 export default function ManageJobs({ jobs }: { jobs: any[] }) {
   const router = useRouter()
@@ -70,49 +71,74 @@ export default function ManageJobs({ jobs }: { jobs: any[] }) {
             <tr className="bg-gray-100 text-gray-800 font-bold text-sm">
               <th className="p-4 border-b">Job Title</th>
               <th className="p-4 border-b">Status</th>
-              <th className="p-4 border-b">Budget</th>
+              <th className="p-4 border-b">Rate / Budget</th>
               <th className="p-4 border-b text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {filteredJobs.map((job) => (
-              <tr key={job.id} className="hover:bg-gray-50 transition">
-                <td className="p-4">
-                  <div className="font-bold text-black">{job.title}</div>
-                  <div className="text-xs text-gray-500 font-medium">{job.category}</div>
-                </td>
-                <td className="p-4">
-                  <span className={`text-xs px-2 py-1 rounded-md font-bold uppercase ${
-                    job.status === 'open' ? 'bg-green-100 text-green-800' :
-                    job.status === 'expired' ? 'bg-red-100 text-red-800' :
-                    job.status === 'cancelled' ? 'bg-gray-200 text-gray-700' :
-                    'bg-yellow-100 text-yellow-800'
-                  }`}>
-                    {job.status}
-                  </span>
-                </td>
-                <td className="p-4 text-sm font-bold text-blue-700">
-                  {formatKES(job.budget_min)} – {formatKES(job.budget_max)}
-                </td>
-                <td className="p-4 text-right flex justify-end gap-2">
-                  <Link href={`/jobs/${job.id}`} className="p-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition" title="View">
-                    <Eye className="w-4 h-4" />
-                  </Link>
-                  <Link href={`/dashboard/client/edit-job/${job.id}`} className="p-2 rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200 transition" title="Edit">
-                    <Edit className="w-4 h-4" />
-                  </Link>
-                  <button onClick={() => handleToggle(job.id, job.status, job.title)} disabled={pending}
-                    className={`p-2 rounded-lg transition ${job.status === 'open' ? 'bg-orange-100 text-orange-700 hover:bg-orange-200' : 'bg-green-100 text-green-700 hover:bg-green-200'}`}
-                    title={job.status === 'open' ? 'Deactivate' : 'Reactivate'}>
-                    <Power className="w-4 h-4" />
-                  </button>
-                  <button onClick={() => handleDelete(job.id, job.title)} disabled={pending}
-                    className="p-2 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 transition" title="Delete">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {filteredJobs.map((job) => {
+              const isLongTerm = job.job_type === 'long_term'
+              const hasBudget = job.budget_min != null && job.budget_max != null
+
+              const rateLabel = isLongTerm
+                ? job.rate_type === 'hourly' ? 'Hourly Rate' : 'Monthly Rate'
+                : 'Budget'
+
+              const rateDisplay = hasBudget
+                ? formatJobRate({
+                    rate_type: job.rate_type,
+                    budget_min: Number(job.budget_min),
+                    budget_max: Number(job.budget_max),
+                  })
+                : 'Negotiable'
+
+              return (
+                <tr key={job.id} className="hover:bg-gray-50 transition">
+                  <td className="p-4">
+                    <div className="font-bold text-black">{job.title}</div>
+                    <div className="text-xs text-gray-500 font-medium flex items-center gap-2 mt-1 flex-wrap">
+                      <span>{job.category}</span>
+                      <JobTypeBadge type={job.job_type} />
+                    </div>
+                  </td>
+                  <td className="p-4">
+                    <span className={`text-xs px-2 py-1 rounded-md font-bold uppercase ${
+                      job.status === 'open' ? 'bg-green-100 text-green-800' :
+                      job.status === 'expired' ? 'bg-red-100 text-red-800' :
+                      job.status === 'cancelled' ? 'bg-gray-200 text-gray-700' :
+                      'bg-yellow-100 text-yellow-800'
+                    }`}>
+                      {job.status}
+                    </span>
+                  </td>
+                  <td className="p-4">
+                    <div className="text-[11px] text-gray-500 font-bold uppercase tracking-wider">
+                      {rateLabel}
+                    </div>
+                    <div className="text-sm font-bold text-blue-700 whitespace-nowrap">
+                      {rateDisplay}
+                    </div>
+                  </td>
+                  <td className="p-4 text-right flex justify-end gap-2">
+                    <Link href={`/jobs/${job.id}`} className="p-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition" title="View">
+                      <Eye className="w-4 h-4" />
+                    </Link>
+                    <Link href={`/dashboard/client/edit-job/${job.id}`} className="p-2 rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200 transition" title="Edit">
+                      <Edit className="w-4 h-4" />
+                    </Link>
+                    <button onClick={() => handleToggle(job.id, job.status, job.title)} disabled={pending}
+                      className={`p-2 rounded-lg transition ${job.status === 'open' ? 'bg-orange-100 text-orange-700 hover:bg-orange-200' : 'bg-green-100 text-green-700 hover:bg-green-200'}`}
+                      title={job.status === 'open' ? 'Deactivate' : 'Reactivate'}>
+                      <Power className="w-4 h-4" />
+                    </button>
+                    <button onClick={() => handleDelete(job.id, job.title)} disabled={pending}
+                      className="p-2 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 transition" title="Delete">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </td>
+                </tr>
+              )
+            })}
             {filteredJobs.length === 0 && (
               <tr><td colSpan={4} className="p-8 text-center text-gray-500 font-medium">No jobs found.</td></tr>
             )}
