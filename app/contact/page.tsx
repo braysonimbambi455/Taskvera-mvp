@@ -52,7 +52,6 @@ export default function ContactPage() {
             <div>
               <h3 className="font-bold text-black">Phone</h3>
               <p className="text-gray-700 font-medium">0796 135 006</p>
-              <p className="text-gray-700 font-medium">0790846942</p>
               <p className="text-gray-500 text-sm mt-1">Mon-Fri from 8am to 5pm.</p>
             </div>
           </div>
