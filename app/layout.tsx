@@ -1,79 +1,99 @@
-'use client'
+import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
+import './globals.css'
+import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
+import { Toaster } from 'sonner'
 
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
+const inter = Inter({ subsets: ['latin'] })
 
-const STORAGE_KEY = 'taskvera_cookie_consent'
+export const metadata: Metadata = {
+  // 1. Base URL
+  metadataBase: new URL('https://www.taskvera.co.ke'),
 
-type Choice = 'accepted' | 'rejected'
+  // 2. Title Templates
+  title: {
+    default: 'TaskVera | Hire Skilled Freelancers in Kenya',
+    template: '%s | TaskVera'
+  },
 
-export default function CookieBanner() {
-  const [show, setShow] = useState(false)
-  const [mounted, setMounted] = useState(false)
+  // 3. Description
+  description: 'Connect with talented university freelancers and professionals in Kenya for web development, design, marketing, writing, and more. Post a job or find work today.',
 
-  useEffect(() => {
-    setMounted(true)
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY)
-      if (!stored) setShow(true)
-    } catch {
-      setShow(true)
-    }
-  }, [])
+  // 4. Keywords
+  keywords: [
+    'freelancers Kenya', 
+    'hire freelancers', 
+    'Nairobi freelancers', 
+    'web developers Kenya', 
+    'university students gigs', 
+    'remote jobs Kenya',
+    'TaskVera'
+  ],
 
-  function choose(choice: Choice) {
-    try {
-      localStorage.setItem(STORAGE_KEY, choice)
-      window.dispatchEvent(new CustomEvent('cookie-consent', { detail: choice }))
-    } catch {}
-    setShow(false)
-  }
+  // 5. Author & Creator
+  authors: [{ name: 'TaskVera' }],
+  creator: 'TaskVera',
 
-  if (!mounted || !show) return null
+  // 6. Icons
+  icons: {
+    icon: [
+      { url: '/taskvera.ico?v=2', type: 'image/x-icon' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png' },
+    ],
+  },
 
+  // 7. Open Graph
+  openGraph: {
+    type: 'website',
+    locale: 'en_KE',
+    url: 'https://www.taskvera.co.ke',
+    siteName: 'TaskVera',
+    title: 'TaskVera | Hire Skilled Freelancers in Kenya',
+    description: 'Connect with top talent in Kenya. Hire freelancers for web development, design, and more.',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'TaskVera - Hire Freelancers in Kenya',
+      },
+    ],
+  },
+
+  // 8. Twitter Card
+  twitter: {
+    card: 'summary_large_image',
+    title: 'TaskVera | Hire Skilled Freelancers in Kenya',
+    description: 'Connect with top talent in Kenya.',
+    images: ['/og-image.png'],
+  },
+
+  // 9. Robots
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      role="dialog"
-      aria-modal="false"
-      aria-label="Cookie consent"
-      aria-live="polite"
-      className="fixed bottom-0 inset-x-0 z-40 p-4 sm:p-6 pointer-events-none"
-    >
-      <div className="pointer-events-auto max-w-5xl mx-auto bg-white border-2 border-gray-200 rounded-2xl shadow-2xl p-5 sm:p-6 flex flex-col md:flex-row gap-4 md:items-center">
-        <div className="flex-1">
-          <h3 className="font-extrabold text-black text-lg mb-1">
-            🍪 We use cookies
-          </h3>
-          <p className="text-sm text-gray-700 font-medium leading-relaxed">
-            We use <strong>essential</strong> cookies to keep you signed in and secure.
-            We may also use optional cookies to understand how TaskVera is used.{' '}
-            <Link
-              href="/cookies"
-              className="text-blue-700 font-bold hover:underline"
-            >
-              Read our Cookie Policy
-            </Link>
-            .
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-2 md:flex-shrink-0">
-          <button
-            type="button"
-            onClick={() => choose('rejected')}
-            className="w-full sm:w-auto border-2 border-gray-300 text-black px-5 py-2.5 rounded-lg font-bold hover:bg-gray-50 transition"
-          >
-            Reject non-essential
-          </button>
-          <button
-            type="button"
-            onClick={() => choose('accepted')}
-            className="w-full sm:w-auto bg-emerald-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-emerald-700 transition shadow-sm"
-          >
-            Accept all
-          </button>
-        </div>
-      </div>
-    </div>
+    <html lang="en">
+      <body className={`${inter.className} bg-gray-50 text-black`}>
+        <Navbar />
+        <main className="min-h-[85vh] bg-gray-50">{children}</main>
+        <Footer />
+        <Toaster position="top-right" richColors />
+      </body>
+    </html>
   )
 }
