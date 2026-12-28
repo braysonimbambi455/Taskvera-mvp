@@ -19,3 +19,14 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+/* Reserve space at the bottom when the cookie banner is visible
+   so it never covers the footer, chat input, or other bottom content */
+body.has-cookie-banner {
+  padding-bottom: 12rem;
+}
+
+@media (min-width: 768px) {
+  body.has-cookie-banner {
+    padding-bottom: 8rem;
+  }
+}
